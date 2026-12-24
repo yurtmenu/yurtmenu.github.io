@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTPHtPS3BsejUPvsvIeW6TWB7PmLB4JxNF6mPP2hbOQ=' 'sha256-vRI44fRIDV8p9myowbjbj6+R62yP3LCpBbmfVqjR94k='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://yurtmenu.goatcounter.com; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>İBB Yurt Menüsü</title>
+<meta name="description" content="İBB öğrenci yurtlarının aylık yemek menüsü: bugünün kahvaltısı ve akşam yemeği, takvim ve yemek arama. Resmi İBB uygulaması değildir.">
+<link rel="canonical" href="https://yurtmenu.github.io/">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yurt Menü">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#DCEAFA" id="themeColor">
+<meta property="og:title" content="İBB Yurt Menüsü">
+<meta property="og:description" content="İBB yurtlarının yemek menüsü, telefonunda derli toplu.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yurtmenu.github.io/">
+<meta property="og:image" content="https://yurtmenu.github.io/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<script>
+try{var t=JSON.parse(localStorage.getItem('yurtmenu.theme'));if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var c=document.documentElement.classList;if(JSON.parse(localStorage.getItem('yurtmenu.bigText')))c.add('big');if(JSON.parse(localStorage.getItem('yurtmenu.kcal'))===false)c.add('no-kcal')}catch(e){}
+</script>
+<style>
+/* Ufuk: üstte İstanbul silueti (açık temada gündüz, koyuda gece), altında iki eşit öğün. Her yemek tam genişlikte, sola yaslı kendi satırında. */
+/* favori renkleri yumuşak değişebilsin diye türü tanımlı */
+@property --1{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --2{syntax:"<color>";inherits:true;initial-value:transparent}
+:root{
+  --bg:#FFFDF9; --surface:#F1F3F9; --fg:#202840; --muted:#525971; --hair:rgba(32,40,64,.13);
+  --accent:#334471; --accent-soft:#E6EBF6; --on-accent:#FFFFFF;
+  --link:#334471; --link-soft:#DFE6F6; --on-link:#FFFFFF;
+  --warn:#C2352B; --chip:#DEE3EF; --bar:#FFFEFA; --scrim:rgba(12,13,15,.55);
+  --shadow:0 8px 30px rgba(20,22,26,.18);
+  /* öğün renkleri: zemin, yazı, simge */
+  --bf-bg:#FFEBD5; --bf-fg:#943E11; --bf-sign:#DB6322;
+  --dn-bg:#E9EBFA; --dn-fg:#414B90; --dn-sign:#5566AE;
+  /* siluet */
+  --sky:#DCEAFA; --sky2:#FFE3C8; --star:#FFAC63; --sea:#ABB9D3; --far:#B1B5CE; --near:#757FA7; --deep:#495781; --win:#FFFBEF; --glint:#FFFDF9;
+  --skybtn:rgba(255,255,255,.9); --skybtn-fg:#203051; --day:1; --night:0;
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-display:var(--f-ui);
+  --gut-l:max(20px, env(safe-area-inset-left, 0px)); --gut-r:max(20px, env(safe-area-inset-right, 0px));
+  /* sekme çubuğu: iPhone'un alt çizgisi varken düğmelerin üstü ve altı eşit boş kalır */
+  --tabt:calc(6px + min(4px, env(safe-area-inset-bottom,0px) / 8)); --tabb:max(6px, env(safe-area-inset-bottom,0px) - 10px); --tabh:calc(55px + var(--tabt) + var(--tabb));
+  --skyh:118px; --ease:cubic-bezier(.32,.72,0,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171B29; --surface:#22283A; --fg:#F7F5FB; --muted:#C1C8DD; --hair:rgba(221,227,255,.16);
+  --accent:#CEDAFF; --accent-soft:#2C344B; --on-accent:#1D2848;
+  --link:#CEDAFF; --link-soft:#2F3957; --on-link:#1D2848;
+  --warn:#FF7D72; --chip:#343D57; --bar:#1D2233; --shadow:0 8px 30px rgba(0,0,0,.5);
+  --bf-bg:#3B2C2A; --bf-fg:#FFC695; --bf-sign:#FFAE70; --dn-bg:#292F4C; --dn-fg:#C3CAFF; --dn-sign:#ACB9FF;
+  --sky:#192642; --sky2:#846176; --star:#FFE5B1; --sea:#3D517B; --far:#48557A; --near:#303F67; --deep:#182545; --win:#FFCD8C; --glint:#909DC9;
+  --skybtn:rgba(20,31,59,.92); --skybtn-fg:#F7F5FB; --day:0; --night:1; color-scheme:dark
+}}
+:root[data-theme="dark"]{
+  --bg:#171B29; --surface:#22283A; --fg:#F7F5FB; --muted:#C1C8DD; --hair:rgba(221,227,255,.16);
+  --accent:#CEDAFF; --accent-soft:#2C344B; --on-accent:#1D2848;
+  --link:#CEDAFF; --link-soft:#2F3957; --on-link:#1D2848;
+  --warn:#FF7D72; --chip:#343D57; --bar:#1D2233; --shadow:0 8px 30px rgba(0,0,0,.5);
+  --bf-bg:#3B2C2A; --bf-fg:#FFC695; --bf-sign:#FFAE70; --dn-bg:#292F4C; --dn-fg:#C3CAFF; --dn-sign:#ACB9FF;
+  --sky:#192642; --sky2:#846176; --star:#FFE5B1; --sea:#3D517B; --far:#48557A; --near:#303F67; --deep:#182545; --win:#FFCD8C; --glint:#909DC9;
+  --skybtn:rgba(20,31,59,.92); --skybtn-fg:#F7F5FB; --day:0; --night:1; color-scheme:dark
+}
+
+*{box-sizing:border-box}
+html,body{background:var(--bg);margin:0}
+body{color:var(--fg);font-family:var(--f-ui);font-size:16px;line-height:1.35;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--link)}
+button:focus-visible,input:focus-visible,label:not(.row):focus-within,label.row:has(:focus-visible),summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.wrap{max-width:560px;margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.num{font-variant-numeric:tabular-nums}
+
+/* başlık: siluet yukarı kayıp gider, hafta şeridi üstte yapışık kalır (negatif top bunun için) */
+.top{position:sticky;top:calc(-1 * var(--skyh));z-index:5;background:var(--bg)}
+.sky{position:relative;isolation:isolate;overflow:hidden;height:calc(var(--skyh) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:linear-gradient(180deg,var(--sky),color-mix(in srgb,var(--sky2) 75%,var(--sky)) 48%,var(--bg))}
+.sky > svg{position:absolute;z-index:-2;right:0;bottom:0;height:120px;width:auto;
+  /* iki yanı göğe, altı sayfanın zeminine karışır */
+  --mx:linear-gradient(90deg,transparent 38%,#000 58%);--my:linear-gradient(180deg,#000 72%,transparent 99%);
+  -webkit-mask:var(--mx),var(--my);-webkit-mask-composite:source-in;mask:var(--mx),var(--my);mask-composite:intersect}
+.sc-day{opacity:var(--day)} .sc-night{opacity:var(--night)}
+.titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:12px}
+.titlerow > div:first-child{min-width:0}
+h1{font-size:33px;line-height:1.3;font-weight:700;margin:0;letter-spacing:-.035em;white-space:nowrap}
+.eyebrow{font-size:17px;font-weight:500;color:var(--fg)}
+.actions{display:flex;gap:8px;align-items:center}
+.pill,.icon-btn{height:44px;color:var(--skybtn-fg);background:var(--skybtn);border-radius:999px}
+.pill{font-size:15px;font-weight:600;padding:0 16px;white-space:nowrap}
+.icon-btn{width:44px;display:grid;place-items:center}
+.icon-btn svg{width:21px;height:21px}
+
+.week{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;gap:2px;max-width:560px;margin:0 auto;padding:9px 8px 8px}
+.week .nav{height:52px;display:grid;place-items:center;color:var(--accent);border-radius:10px}
+.week .nav:disabled{opacity:.3}
+.week .nav svg{width:18px;height:18px}
+/* Şerit parmakla gün gün kayar; kaydırmak seçili günü değiştirmez, dokunulan güne geçilir */
+.wtrack{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.wtrack::-webkit-scrollbar{display:none}
+.wtrack .day{flex:0 0 calc(100% / 7);scroll-snap-align:start}
+.day{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:54px;border-radius:16px}
+.day .wd{font-size:13px;font-weight:600;color:var(--muted)}
+.day .dn{font-size:19px;font-weight:650;line-height:1.25}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.day.sel{background:var(--accent);color:var(--on-accent)}
+.day.sel .wd{color:inherit}
+.day.empty{opacity:.35}
+.wghost{position:absolute;z-index:0;border-radius:16px;pointer-events:none}
+.week.ghosting .day.sel{background:transparent;box-shadow:none}
+/* Favori günü: kahvaltı (.fk) ve akşam (.fa) kendi renginde, ikisi birden iki renkli yanar. Geçmiş günler sönük (.gec). Renkler applyPrefs'te. */
+.fday{--1:transparent;--2:transparent;transition:--1 .4s,--2 .4s}
+.fday.fk{--1:var(--fav-kahvalti);--2:var(--fav-kahvalti)}
+.fday.fa{--1:var(--fav-aksam);--2:var(--fav-aksam)}
+.fday.fk.fa{--1:var(--fav-kahvalti);--2:var(--fav-aksam)}
+.fday.gec{--k:.45}
+/* takvimde: sayının arkasından vuran ışık */
+.cal button,.demo i{position:relative;isolation:isolate}
+.cal .fday::before,.demo i::before{content:"";position:absolute;z-index:-1;inset:-6px;border-radius:50%;opacity:0;transition:opacity .4s;pointer-events:none;
+  background:conic-gradient(from 45deg,var(--2),var(--2) 40%,var(--1) 60%,var(--1) 90%,var(--2));--mask:radial-gradient(closest-side,rgb(0 0 0/.72),rgb(0 0 0/.36) 58%,transparent);-webkit-mask:var(--mask);mask:var(--mask)}
+.cal .f,.demo i{font-weight:700}
+.cal .f::before,.demo i::before{opacity:var(--k,1);animation:nefes 3.2s ease-in-out var(--an,0ms) infinite}
+.cal .f.gec::before{animation:none}
+.cal .fk.fa::before,.demo .fk.fa::before{inset:-9px;--mask:radial-gradient(closest-side,rgb(0 0 0/.35),rgb(0 0 0/.5) 50%,#000 64%,rgb(0 0 0/.4) 74%,transparent);animation-name:don;animation-duration:6.4s;animation-timing-function:linear}
+/* seçili günde ışık dairenin dışından taşar */
+.cal .sel.f::before{inset:-9px;--mask:radial-gradient(closest-side,transparent calc(100% - 9.5px),#000 calc(100% - 8.5px),transparent)}
+@keyframes nefes{50%{transform:scale(1.14);opacity:calc(var(--k,1)*.72)}}
+@keyframes don{to{transform:rotate(1turn)}}
+/* hafta şeridinde: günün altında küçük ışık çizgisi */
+.day::after{content:"";position:absolute;left:50%;bottom:4px;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:linear-gradient(90deg,var(--1) 40%,var(--2) 60%);box-shadow:-3px 0 7px var(--1),3px 0 7px var(--2);opacity:0;transform:scaleX(.2);transition:opacity .4s,transform .4s var(--ease)}
+.day.f::after{opacity:var(--k,1);transform:none}
+.day.fk.fa::after{width:26px;margin-left:-13px}
+/* seçim işareti eski yerinden yenisine kayar (moveSel) */
+.sghost{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none}
+.ghosted{position:relative;isolation:isolate;background:transparent!important;box-shadow:none!important}
+.tab,.icon-btn,.pill,.dstep,.dchip,.gq,.cta{transition:background .22s,color .22s,opacity .22s}
+.fv svg{transition:fill-opacity .25s,transform .25s var(--ease)}
+.week .nav,.cal-h button{transition:opacity .22s,color .22s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+/* yana kaydırmayı uygulama kullanır; tarayıcı bunu "geri git" sanmasın */
+html{overscroll-behavior-x:none}
+/* telefonda üstteki esnemeyi uygulama çizer (setPull): tarayıcınınki düz renk gösterir ve çok uzar. Alt uçta esneme yok: gün şeridi sabit durduğundan menü tek başına oynardı */
+@media (max-width:999.98px){html{overscroll-behavior-y:none}}
+@media (pointer:coarse){html{scrollbar-width:none}html::-webkit-scrollbar{display:none}}
+#v-gun,#v-ay{touch-action:pan-y}
+
+/* içerik */
+main{padding-bottom:calc(var(--tabh) + 21px)}
+.view{padding-block:18px 8px;display:flex;flex-direction:column;gap:20px}
+#v-gun{padding-top:14px;gap:var(--ara,30px);padding-bottom:var(--dip,8px)}
+.notice{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--muted)}
+.notice b{color:var(--fg)}
+
+.meal[data-meal="kahvalti"]{--m-bg:var(--bf-bg);--m-fg:var(--bf-fg);--m-sign:var(--bf-sign)}
+.meal[data-meal="aksam"]{--m-bg:var(--dn-bg);--m-fg:var(--dn-fg);--m-sign:var(--dn-sign)}
+.meal{--m-bg:var(--surface);--m-fg:var(--fg);min-width:0}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mhead > svg{width:42px;height:42px;flex:none;color:var(--m-sign)}
+.mhead h2{margin:0;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:-.025em}
+.mmeta{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px;color:var(--muted)}
+.ghead{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px;font-size:17px;font-weight:700;color:var(--m-fg)}
+.ghead .num{font-size:15px;font-weight:400;color:var(--muted)}
+/* yemekler: alt alta, hepsi aynı hizadan başlar; aralarında çizgi değil ince boşluk var */
+ul.items{list-style:none;margin:0;padding:0;display:grid}
+/* aradaki boşluk kenarlıkla: tarayıcı kenarlığı tam piksele oturtur, "gap" ise ara ölçeklerde satırdan satıra değişiyordu */
+.item + .item{border-top:2px solid var(--bg)}
+.item{position:relative;background:var(--m-bg);border-radius:5px;overflow:hidden}
+.item:first-child{border-top-left-radius:16px;border-top-right-radius:16px}
+.item:last-child{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.chip{display:block;min-height:44px;width:100%;padding:11px 16px;font-size:17px;line-height:22px;font-weight:500;text-align:left;overflow-wrap:anywhere}
+.item:has(button.chip:active),.item.open:active:not(:has(.gq:active,.fv:active)){background:color-mix(in srgb,var(--m-fg) 9%,var(--m-bg))}
+.chip:focus-visible{outline-offset:-2px;border-radius:inherit}
+/* dokunulan yemek: satırın kendisi büyür, komşularından ayrılıp tek başına kart olur; bilgi aynı zeminde açılır */
+.item{transition:margin .36s var(--ease),border-radius .36s var(--ease),background .2s}
+.item.open{border-radius:16px;margin-block:4px;cursor:pointer}
+/* komşuların karta bakan köşeleri de onunla yuvarlanır */
+.item:has(+ .item.open){border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.item.open + .item{border-top-left-radius:16px;border-top-right-radius:16px}
+.item.open:first-child{margin-top:0} .item.open:last-child{margin-bottom:0}
+.idet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .36s var(--ease),visibility 0s .36s}
+.idet > div{overflow:hidden;min-height:0;opacity:0;transform:translateY(-8px);transition:opacity .16s,transform .36s var(--ease)}
+.open > .idet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .36s var(--ease),visibility 0s}
+.open > .idet > div{opacity:1;transform:none;transition:opacity .26s .08s,transform .36s var(--ease)}
+/* bilgi: ada yapışık tek satır (kalori + makrolar), altında soluk alerjen, sağda fotoğraf düğmesi */
+.idet{font-size:14px;container-type:inline-size}
+.irow{display:flex;align-items:center;gap:8px;padding:0 10px 10px 16px}
+/* sağda kalbin yeri hep ayrılı ki kart açılınca ad alt satıra kaymasın */
+button.chip,.fav > .chip{padding-right:44px}
+.chip{position:relative;transition:padding .36s var(--ease),min-height .36s var(--ease)}
+/* favori yemek: satırın sağında küçük kalp; kart açılınca yerini kalp düğmesine bırakır */
+.meal{--m-fav:var(--m-sign,var(--m-fg))}
+.meal[data-meal="kahvalti"]{--m-fav:color-mix(in srgb,var(--fav-kahvalti) 65%,var(--m-fg))}
+.meal[data-meal="aksam"]{--m-fav:color-mix(in srgb,var(--fav-aksam) 65%,var(--m-fg))}
+.chip::after{content:"";position:absolute;right:18px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--m-fav);clip-path:path("M9 16S1.4 11.6 1.4 6.5A4.2 4.2 0 0 1 9 4.3 4.2 4.2 0 0 1 16.6 6.5C16.6 11.6 9 16 9 16Z");opacity:0;transform:scale(.2);transition:opacity .25s,transform .36s var(--ease),background .4s;pointer-events:none}
+.fav > .chip::after{opacity:1;transform:none}
+.open > .chip::after{opacity:0;transform:scale(.2)}
+.open > .chip{padding-bottom:4px;min-height:37px}
+.itxt{flex:1;min-width:0;color:var(--muted);line-height:1.4}
+.mak{display:flex;gap:.7em;white-space:nowrap}
+.mak > span{font-size:.84em}
+.mak b{color:var(--fg);font-weight:600;font-size:1.19em}
+.mak .kisa{display:none}
+.alg{font-size:.93em}
+.gq{flex:none;position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--m-fg)}
+.gq::after{content:"";position:absolute;inset:-2px -5px -5px}
+.gq:active,.fv:active{opacity:.55}
+.gq svg{width:23px;height:23px}
+/* kalp düğmesi: adın sağında, küçük kalbin durduğu yerde */
+.fv{position:absolute;top:0;right:5px;width:44px;height:40px;display:grid;place-items:center;color:var(--m-fg);opacity:0;visibility:hidden;transform:scale(.5);transition:opacity .25s,transform .36s var(--ease),color .3s,visibility 0s .36s}
+.open > .fv{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .36s var(--ease),color .3s,visibility 0s}
+.fv svg{width:23px;height:23px;fill-opacity:0}
+.fv[aria-pressed="true"]{color:var(--m-fav)}
+.fv[aria-pressed="true"] svg{fill-opacity:1}
+/* dar sütunda makro adları baş harfe iner; satır hep tek kalır */
+@container (max-width:24em){.mak .uzun{display:none}.mak .kisa{display:inline}}
+@container (max-width:19em){.mak .g{display:none}}
+/* en dar sütun: sayılar tam genişlikte, düğme alerjen satırının yanında */
+@container (max-width:15.5em){.irow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.itxt{display:contents}.mak{grid-column:1/-1;gap:.5em;color:var(--muted);line-height:1.4}.alg{color:var(--muted);line-height:1.4}.gq{grid-column:2}}
+@container (max-width:12.5em){.mak{font-size:.82em}}
+.nomeal{padding:28px 0;text-align:center;color:var(--muted)}
+.hint{color:var(--muted);font-size:14.5px;margin:0 2px}
+.hint button{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.taphint{text-align:center;line-height:20px}
+#v-gun > .taphint{margin-top:calc(var(--dip,8px) + 21px - var(--ara,30px))}
+
+/* ay */
+.mcard{overflow:hidden;margin:0 -10px;padding:0 10px 10px}
+.mfav{margin:-8px 0 14px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal-h h2{font-size:21px;letter-spacing:-.02em;margin:0}
+.cal-h button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent)}
+.cal-h button:disabled{color:var(--muted);opacity:.35;cursor:default}
+.cal-h svg{width:18px;height:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0;text-align:center}
+.cal .wh{font-size:13.5px;font-weight:600;color:var(--muted);padding:4px 0}
+.cal button{width:44px;max-width:100%;aspect-ratio:1;justify-self:center;border-radius:50%;font-size:18px;font-weight:500}
+.cal button:disabled{opacity:.3;cursor:default}
+.cal button.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cal button.sel{background:var(--accent);color:var(--on-accent);font-weight:650}
+.msum h2{font-size:22px;letter-spacing:-.025em;margin:0 0 14px}
+.msum h3{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:17px}
+.msum h3 svg{width:23px;height:23px;color:var(--m-sign)}
+.cta{width:100%;min-height:50px;margin-top:20px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:16.5px;font-weight:600}
+
+/* ara */
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:15px;padding:0 14px}
+.search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;color:var(--fg);padding:14px 0;outline:none}
+.sg{padding:16px 2px}
+.sg + .sg{border-top:1px solid var(--hair)}
+.sg h3{font-size:17px;font-weight:600;margin:0}
+.sg .meta{font-size:15px;color:var(--muted);margin-top:2px}
+.dchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.dchip{font-size:15px;font-weight:600;min-height:44px;padding:0 12px;border-radius:11px;background:var(--link-soft);color:var(--link)}
+.dchip.past{background:var(--surface);color:var(--muted)}
+mark{background:var(--bf-bg);color:inherit;border-radius:3px;padding:0 1px}
+
+/* ayarlar */
+.sec-t{font-size:16px;font-weight:700;margin:0 4px 8px}
+.list{background:var(--surface);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;position:relative;min-height:52px;width:100%;text-align:left}
+.row + .row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--hair)}
+.row .rl{min-width:0}
+.row .rl small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
+.row .chev{color:var(--muted);font-size:20px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--chip);border-radius:12px;padding:3px;gap:2px;width:100%}
+.seg button{padding:9px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:999px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw input:checked + span{background:var(--accent)}
+:root[data-theme="dark"] .sw input:checked + span::after{background:var(--on-accent)}
+.sw input:checked + span::after{transform:translateX(20px)}
+.allalg{color:var(--link);font-weight:600}
+/* favori renkleri */
+.frow{flex-wrap:wrap;gap:2px 12px}
+.frow .rl{flex:1 0 128px}
+.sws{display:flex;margin:0 -7px}
+.sws button{width:36px;height:44px;display:grid;place-items:center}
+.sws i{width:22px;height:22px;border-radius:50%;background:var(--x);outline:2px solid transparent;outline-offset:6px;transition:outline-color .25s,outline-offset .25s var(--ease)}
+.sws [aria-checked="true"] i{outline-color:var(--fg);outline-offset:2px}
+.sws .yok i{box-shadow:inset 0 0 0 2px var(--muted);background:linear-gradient(135deg,transparent 45%,var(--muted) 45% 55%,transparent 55%)}
+.favdel{width:44px;height:44px;margin:-6px -10px -6px 0;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.favdel svg{width:16px;height:16px}
+.fine{font-size:13.5px;color:var(--muted);margin:8px 4px 0}
+.seg.inl{width:min(216px,62%);flex:none}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.row .rv{color:var(--muted);text-align:right;font-size:15px}
+a.row{color:inherit;text-decoration:none}
+.list > details.fold{border-radius:0;position:relative}
+.list > details.fold::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--hair)}
+.list > details.fold .list{border-radius:0}
+.list > details.fold .fine{margin:8px 16px 12px}
+details.fold{border-radius:14px;overflow:hidden}
+details.fold summary{list-style:none;cursor:pointer;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:15px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"›";font-size:20px;line-height:1;transition:transform .2s}
+details.fold[open]:not(.closing) summary::after{transform:rotate(90deg)}
+details.fold .list{border-top:1px solid var(--hair);border-radius:0}
+/* tercihler: büyük yazı (sadece menü), kalorileri gizle */
+.big .chip{font-size:21px;line-height:27px}
+.big .mhead h2{font-size:25px}
+.big .mmeta,.big .ghead .num{font-size:17px}
+.big .idet{font-size:17px}
+.big .ghead{font-size:19px}
+.no-kcal .kc{display:none}
+
+/* sekme çubuğu */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bar);border-top:1px solid var(--hair);padding:var(--tabt) env(safe-area-inset-right,0px) var(--tabb) env(safe-area-inset-left,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-inline:12px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border-radius:15px;font-size:12px;font-weight:600;color:var(--muted)}
+.tab svg{width:23px;height:23px}
+.tab[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+
+/* floating card above the tab bar: install guide */
+.float{position:fixed;left:0;right:0;bottom:calc(var(--tabh) - 3px);z-index:8;padding-left:var(--gut-l);padding-right:var(--gut-r);pointer-events:none}
+.float > div{max-width:528px;margin:0 auto 10px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);border:.5px solid var(--hair);pointer-events:auto}
+.inst{padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.inst-h{display:flex;gap:12px;align-items:center}
+.inst-h img{width:44px;height:44px;border-radius:11px;flex:none}
+.inst-h b{font-size:16px;display:block}
+.inst-h span{font-size:13px;color:var(--muted)}
+.inst ol{margin:0;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.inst ol svg{width:17px;height:17px;vertical-align:-3px;color:var(--accent)}
+.inst-a{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.inst-a .later{text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;padding:8px 10px}
+.inst-a .go{background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px;padding:9px 16px;border-radius:12px;text-decoration:none}
+/* favori tanıtımı: üç küçük gün, takvimdeki ışığın aynısıyla */
+.demo{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13.5px;font-weight:600;color:var(--muted);padding:12px 0 4px}
+.demo i{width:44px;height:44px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:18px;color:var(--fg)}
+.inst-a p{margin:0 auto 0 0;font-size:15px}
+/* Ayarlar › Sürüm satırındaki "güncellemeleri denetle" tuşu */
+.rv.ver{display:flex;align-items:center;gap:10px}
+#updBtn{width:32px;height:32px;margin:-6px -6px -6px 0;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft)}
+#updBtn svg{width:17px;height:17px}
+#updBtn.spin svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* paylaşma penceresi: telefonda alttan çıkar, geniş ekranda ortada durur */
+.sheet{position:fixed;inset:0;z-index:30;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.spanel{width:100%;max-width:520px;background:var(--bg);color:var(--fg);border-radius:24px 24px 0 0;box-shadow:var(--shadow);padding:18px var(--gut-r) calc(18px + env(safe-area-inset-bottom,0px)) var(--gut-l);display:flex;flex-direction:column;gap:14px}
+.sph{display:flex;justify-content:space-between;align-items:center}
+.sph b{font-size:20px;letter-spacing:-.02em}
+.sph button{width:44px;height:44px;margin:-6px -10px -6px 0;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.sph svg{width:18px;height:18px}
+.spv{position:relative;height:min(46vh,380px);background:var(--surface);border-radius:18px}
+.spv img{position:absolute;inset:14px;margin:auto;max-width:calc(100% - 28px);max-height:calc(100% - 28px);border-radius:8px;box-shadow:0 3px 16px rgba(20,22,26,.2);-webkit-touch-callout:default}
+.sgo{display:grid;place-items:center;min-height:50px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:16.5px;font-weight:600;text-decoration:none}
+.spanel .hint{text-align:center;margin:0}
+@media (min-width:1000px){.sheet{align-items:center}.spanel{border-radius:24px;padding:20px 22px 22px}.spv{height:min(56vh,440px)}}
+
+.toast{position:fixed;left:50%;width:max-content;bottom:calc(var(--tabh) + 25px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.cal-h button,.favdel,#updBtn,.row,details.fold summary,.seg button,.sgo,.mclose button{transition:background .22s,color .22s,opacity .22s,filter .22s}
+.gq svg{transition:transform .25s var(--ease)}
+/* ipucu: fareyle üzerinde bekleyince çıkan küçük not */
+.ip{position:fixed;left:0;top:0;z-index:60;width:max-content;max-width:280px;pointer-events:none;background:var(--bg);color:var(--muted);border:1px solid var(--hair);border-radius:10px;box-shadow:0 4px 16px rgb(0 0 0/.1);padding:6px 10px;font-size:13px;line-height:1.45;white-space:pre-line}
+.ip[hidden]{display:none}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important}.f::before,.demo i::before{animation:none!important}}
+
+/* Geniş ekran (bilgisayar, yatay tablet): kahvaltı | akşam yemeği | hep açık takvim */
+.tblock{display:flex;align-items:center;gap:6px}
+.wide-only,.modal-bg,.mclose{display:none}
+@media (min-width:1000px){
+  :root{--skyh:124px}
+  .wrap{max-width:1240px;--gut-l:max(32px, env(safe-area-inset-left, 0px));--gut-r:max(32px, env(safe-area-inset-right, 0px))}
+  .wide-only{display:flex}
+  .tabs,.week,.taphint{display:none!important}
+  .top{position:relative;top:0}
+  .sky{height:auto}
+  /* siluet, başlık ile sağdaki düğmelerin arasında durur; iki ucu da göğe karışır */
+  .sky > svg{height:112%;right:calc(max(0px, (100vw - var(--z,1) * var(--w,1240px)) / 2) + var(--z,1) * 400px + 24px);--mx:linear-gradient(90deg,transparent,#000 24%,#000 78%,transparent)}
+  @media (max-width:1240px){.sky > svg{--mx:linear-gradient(90deg,transparent 42%,#000 56%,#000 78%,transparent)}}
+  .titlerow{align-items:center;padding-block:20px}
+  .tblock{gap:14px}
+  h1{font-size:40px;line-height:1.2}
+  .eyebrow{font-size:18px}
+  .steps{display:flex;gap:6px}
+  .dstep{width:44px;height:44px;border-radius:50%;place-items:center;display:grid;color:var(--skybtn-fg);background:var(--skybtn)}
+  .dstep:disabled{opacity:.4;cursor:default}
+  .dstep svg{width:17px;height:17px}
+  .icon-btn.wide-only{display:grid}
+  .hsearch{align-items:center;gap:9px;height:44px;background:var(--skybtn);color:var(--skybtn-fg);border-radius:999px;padding:0 16px;width:236px}
+  .hsearch svg{width:17px;height:17px;flex:none}
+  .hsearch input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:inherit;padding:8px 0;outline:none}
+  .hsearch input::placeholder{color:inherit;opacity:.8}
+  main{padding-bottom:0}
+  main > .wrap{padding-bottom:26px}
+  main > .wrap{display:grid;grid-template-columns:minmax(0,1fr) min(316px,27vw);grid-template-rows:1fr auto;gap:0 32px;align-items:start;min-height:var(--mh,0)}
+  .view{padding-top:28px}
+  #v-gun,#v-ara{grid-column:1;grid-row:1}
+  #v-ay{grid-column:2;grid-row:1;padding-top:22px}
+  #v-gun{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.08fr);align-items:start;gap:20px 28px;padding-top:28px}
+  #v-gun > :not(.meal){grid-column:1/-1}
+  .mhead{margin-bottom:16px}
+  .mhead > svg{width:46px;height:46px}
+  .mhead h2{font-size:25px}
+  /* dar sütunda "Akşam yemeği" tek satırda kalsın, yoksa sütunlar farklı hizadan başlar */
+  @media (max-width:1240px){.mhead{gap:8px}.mhead > svg{width:34px;height:34px}.mhead h2,.big .mhead h2{font-size:21px;white-space:nowrap}}
+  /* akşam: ana menü ile salatbar yan yana; salatbar başlığı "Akşam yemeği" ile aynı sırada biter */
+  #v-gun .meal[data-meal="aksam"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}
+  #v-gun .meal[data-meal="aksam"] > div:last-child,#v-gun .meal[data-meal="aksam"] .group{display:contents}
+  #v-gun .meal[data-meal="aksam"] .group:first-child .items{grid-area:2/1}
+  #v-gun .meal[data-meal="aksam"] .group + .group .ghead{grid-area:1/2;align-self:end;margin:0 0 16px}
+  #v-gun .meal[data-meal="aksam"] .group + .group .items{grid-area:2/2}
+  @media (min-width:1500px){.roomy .sky > svg{right:calc(max(0px, (100vw - var(--z,1) * var(--w,1240px)) / 2) + var(--z,1) * 470px + 24px)}}
+  /* haftanın akşam yemekleri: ekranın altına yaslı tek şerit; sığmayan günde gizlenir (fitWeek) */
+  #v-hafta{grid-column:1/-1;grid-row:2;margin-top:24px;background:var(--surface);border-radius:20px;padding:10px 12px;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
+  #v-hafta[hidden]{display:none}
+  main > .wrap{position:relative}
+  #v-hafta.leaving{position:absolute;left:var(--gut-l);right:var(--gut-r);bottom:26px;pointer-events:none}
+  #v-hafta h2{margin:0 0 0 8px;font-size:15px;line-height:1.3;letter-spacing:-.01em}
+  #v-hafta h2 svg{display:block;width:26px;height:26px;margin-bottom:5px;color:var(--dn-sign)}
+  .wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .wk7 button{display:block;text-align:left;border-radius:12px;padding:8px 10px;min-width:0;font-size:14px;line-height:1.45;color:var(--muted)}
+  .wk7 b{display:block;font-size:15px;font-weight:700;color:var(--fg);margin-bottom:2px}
+  .wk7 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wk7 .sel{background:var(--dn-bg);color:var(--fg)}
+  .wk7 button:not(.sel):hover{background:var(--accent-soft)}
+  .mcard{margin:0;background:var(--surface);border-radius:20px;padding:12px 14px 16px}
+  .cal button{width:38px}
+  .msum{display:none}
+  .item:has(button.chip:hover),.item.open:hover{background:color-mix(in srgb,var(--m-fg) 6%,var(--m-bg))}
+  .cal button:not(:disabled):not(.sel):hover,.tab:hover{background:var(--accent-soft)}
+  @media (hover:hover){
+    .icon-btn:hover,.dstep:hover,.pill:hover,.hsearch:hover{background:color-mix(in srgb,var(--skybtn-fg) 9%,var(--skybtn))}
+    .cal-h button:not(:disabled):hover,.favdel:hover,#updBtn:hover{background:var(--accent-soft)}
+    a.row:hover,button.row:hover,label.row:hover,details.fold summary:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+    .seg button:not([aria-pressed="true"]):hover{color:var(--fg)}
+    .sws button:not([aria-checked="true"]):hover i{outline-color:var(--hair);outline-offset:2px}
+    .dchip:hover{background:color-mix(in srgb,var(--link) 12%,var(--link-soft))}
+    .gq:hover svg,.fv:hover svg{transform:scale(1.13)}
+    .mclose button:hover,.sgo:hover,.cta:hover{filter:brightness(.96)}
+    /* açıklamalar satırın altında durmaz, üzerine gelince ipucunda çıkar; ekran okuyucu yine okur */
+    #v-ayar .row[data-ip] small,#v-ayar .fold .fine{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  }
+  .float{bottom:16px}
+  .toast{bottom:32px}
+  .modal-bg{display:block;position:fixed;inset:0;z-index:39;background:var(--scrim)}
+  .modal-bg[hidden]{display:none}
+  #v-ayar{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc((100vw - 32px) / var(--z,1)));max-height:calc(86vh / var(--z,1));overflow:auto;background:var(--bg);border-radius:20px;padding:18px 20px 22px;box-shadow:var(--shadow)}
+  .mclose{display:flex;justify-content:space-between;align-items:center}
+  .mclose b{font-size:22px}
+  .mclose button{color:var(--accent);font-weight:600;background:var(--accent-soft);min-height:44px;padding:0 18px;border-radius:999px;font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="sky"><svg aria-hidden="true" viewBox="0 0 780 220"><circle cx="427" cy="124" r="66" fill="var(--star)" opacity=".14"/><circle cx="427" cy="124" r="47" fill="var(--star)" opacity=".23"/><circle cx="427" cy="124" r="34" fill="var(--star)"/><g fill="var(--far)"><path d="M0 187V149l5 -3 5 3V187Z"/><path d="M9 187V147l5 -3 5 3V187Z"/><path d="M18 187V154l5 -3 5 3V187Z"/><path d="M27 187V160l5 -3 5 3V187Z"/><path d="M36 187V158l5 -3 5 3V187Z"/><path d="M45 187V151l5 -3 5 3V187Z"/><path d="M54 187V149l5 -3 5 3V187Z"/><path d="M63 187V155l5 -3 5 3V187Z"/><path d="M72 187V164l5 -3 5 3V187Z"/><path d="M81 187V167l5 -3 5 3V187Z"/><path d="M90 187V162l5 -3 5 3V187Z"/><path d="M99 187V157l5 -3 5 3V187Z"/><path d="M108 187V160l5 -3 5 3V187Z"/><path d="M117 187V168l5 -3 5 3V187Z"/><path d="M126 187V172l5 -3 5 3V187Z"/><path d="M135 187V167l5 -3 5 3V187Z"/><path d="M144 187V158l5 -3 5 3V187Z"/><path d="M153 187V156l5 -3 5 3V187Z"/><path d="M162 187V161l5 -3 5 3V187Z"/><path d="M171 187V165l5 -3 5 3V187Z"/><path d="M180 187V162l5 -3 5 3V187Z"/><path d="M189 187V152l5 -3 5 3V187Z"/><path d="M198 187V147l5 -3 5 3V187Z"/><path d="M207 187V151l5 -3 5 3V187Z"/><path d="M216 187V158l5 -3 5 3V187Z"/><path d="M225 187V160l5 -3 5 3V187Z"/><path d="M234 187V154l5 -3 5 3V187Z"/><path d="M243 187V148l5 -3 5 3V187Z"/><path d="M252 187V152l5 -3 5 3V187Z"/><path d="M261 187V161l5 -3 5 3V187Z"/><path d="M270 187V167l5 -3 5 3V187Z"/><path d="M279 187V164l5 -3 5 3V187Z"/><path d="M288 187V158l5 -3 5 3V187Z"/><path d="M297 187V158l5 -3 5 3V187Z"/><path d="M306 187V165l5 -3 5 3V187Z"/><path d="M315 187V172l5 -3 5 3V187Z"/><path d="M324 187V170l5 -3 5 3V187Z"/><path d="M333 187V161l5 -3 5 3V187Z"/><path d="M342 187V156l5 -3 5 3V187Z"/><path d="M351 187V159l5 -3 5 3V187Z"/><path d="M360 187V165l5 -3 5 3V187Z"/><path d="M369 187V164l5 -3 5 3V187Z"/><path d="M378 187V156l5 -3 5 3V187Z"/><path d="M387 187V148l5 -3 5 3V187Z"/><path d="M396 187V149l5 -3 5 3V187Z"/><path d="M405 187V156l5 -3 5 3V187Z"/><path d="M414 187V160l5 -3 5 3V187Z"/><path d="M423 187V156l5 -3 5 3V187Z"/><path d="M432 187V149l5 -3 5 3V187Z"/><path d="M441 187V149l5 -3 5 3V187Z"/><path d="M450 187V157l5 -3 5 3V187Z"/><path d="M459 187V165l5 -3 5 3V187Z"/><path d="M468 187V165l5 -3 5 3V187Z"/><path d="M477 187V159l5 -3 5 3V187Z"/><path d="M486 187V156l5 -3 5 3V187Z"/><path d="M495 187V162l5 -3 5 3V187Z"/><path d="M504 187V170l5 -3 5 3V187Z"/><path d="M513 187V171l5 -3 5 3V187Z"/><path d="M522 187V165l5 -3 5 3V187Z"/><path d="M531 187V157l5 -3 5 3V187Z"/><path d="M540 187V157l5 -3 5 3V187Z"/><path d="M549 187V163l5 -3 5 3V187Z"/><path d="M558 187V166l5 -3 5 3V187Z"/><path d="M567 187V160l5 -3 5 3V187Z"/><path d="M576 187V151l5 -3 5 3V187Z"/><path d="M585 187V148l5 -3 5 3V187Z"/><path d="M594 187V153l5 -3 5 3V187Z"/><path d="M603 187V159l5 -3 5 3V187Z"/><path d="M612 187V158l5 -3 5 3V187Z"/><path d="M621 187V151l5 -3 5 3V187Z"/><path d="M630 187V148l5 -3 5 3V187Z"/><path d="M639 187V153l5 -3 5 3V187Z"/><path d="M648 187V162l5 -3 5 3V187Z"/><path d="M657 187V166l5 -3 5 3V187Z"/><path d="M666 187V161l5 -3 5 3V187Z"/><path d="M675 187V156l5 -3 5 3V187Z"/><path d="M684 187V159l5 -3 5 3V187Z"/><path d="M693 187V167l5 -3 5 3V187Z"/><path d="M702 187V172l5 -3 5 3V187Z"/><path d="M711 187V168l5 -3 5 3V187Z"/><path d="M720 187V159l5 -3 5 3V187Z"/><path d="M729 187V157l5 -3 5 3V187Z"/><path d="M738 187V162l5 -3 5 3V187Z"/><path d="M747 187V167l5 -3 5 3V187Z"/><path d="M756 187V164l5 -3 5 3V187Z"/><path d="M765 187V154l5 -3 5 3V187Z"/><path d="M774 187V148l5 -3 5 3V187Z"/><path d="M575 162q20-30 60-33t65 13l80-34v72H575Z"/></g><g fill="var(--near)"><path d="M0 187V185l5 -3 5 3V187Z"/><path d="M9 187V177l5 -3 5 3V187Z"/><path d="M18 187V170l5 -3 5 3V187Z"/><path d="M27 187V170l5 -3 5 3V187Z"/><path d="M36 187V176l5 -3 5 3V187Z"/><path d="M45 187V178l5 -3 5 3V187Z"/><path d="M54 187V172l5 -3 5 3V187Z"/><path d="M63 187V163l5 -3 5 3V187Z"/><path d="M72 187V161l5 -3 5 3V187Z"/><path d="M81 187V167l5 -3 5 3V187Z"/><path d="M90 187V174l5 -3 5 3V187Z"/><path d="M99 187V173l5 -3 5 3V187Z"/><path d="M108 187V166l5 -3 5 3V187Z"/><path d="M117 187V163l5 -3 5 3V187Z"/><path d="M126 187V169l5 -3 5 3V187Z"/><path d="M135 187V178l5 -3 5 3V187Z"/><path d="M144 187V182l5 -3 5 3V187Z"/><path d="M153 187V177l5 -3 5 3V187Z"/><path d="M162 187V171l5 -3 5 3V187Z"/><path d="M171 187V174l5 -3 5 3V187Z"/><path d="M180 187V182l5 -3 5 3V187Z"/><path d="M189 187V186l5 -3 5 3V187Z"/><path d="M198 187V181l5 -3 5 3V187Z"/><path d="M207 187V172l5 -3 5 3V187Z"/><path d="M216 187V169l5 -3 5 3V187Z"/><path d="M225 187V174l5 -3 5 3V187Z"/><path d="M234 187V179l5 -3 5 3V187Z"/><path d="M243 187V176l5 -3 5 3V187Z"/><path d="M252 187V166l5 -3 5 3V187Z"/><path d="M261 187V161l5 -3 5 3V187Z"/><path d="M270 187V165l5 -3 5 3V187Z"/><path d="M279 187V172l5 -3 5 3V187Z"/><path d="M288 187V174l5 -3 5 3V187Z"/><path d="M297 187V168l5 -3 5 3V187Z"/><path d="M306 187V163l5 -3 5 3V187Z"/><path d="M315 187V166l5 -3 5 3V187Z"/><path d="M324 187V175l5 -3 5 3V187Z"/><path d="M333 187V181l5 -3 5 3V187Z"/><path d="M342 187V178l5 -3 5 3V187Z"/><path d="M351 187V172l5 -3 5 3V187Z"/><path d="M360 187V172l5 -3 5 3V187Z"/><path d="M369 187V179l5 -3 5 3V187Z"/><path d="M378 187V185l5 -3 5 3V187Z"/><path d="M387 187V184l5 -3 5 3V187Z"/><path d="M396 187V175l5 -3 5 3V187Z"/><path d="M405 187V170l5 -3 5 3V187Z"/><path d="M414 187V172l5 -3 5 3V187Z"/><path d="M423 187V178l5 -3 5 3V187Z"/><path d="M432 187V178l5 -3 5 3V187Z"/><path d="M441 187V170l5 -3 5 3V187Z"/><path d="M450 187V162l5 -3 5 3V187Z"/><path d="M459 187V163l5 -3 5 3V187Z"/><path d="M468 187V170l5 -3 5 3V187Z"/><path d="M477 187V174l5 -3 5 3V187Z"/><path d="M486 187V170l5 -3 5 3V187Z"/><path d="M495 187V164l5 -3 5 3V187Z"/><path d="M504 187V163l5 -3 5 3V187Z"/><path d="M513 187V171l5 -3 5 3V187Z"/><path d="M522 187V179l5 -3 5 3V187Z"/><path d="M531 187V180l5 -3 5 3V187Z"/><path d="M540 187V174l5 -3 5 3V187Z"/><path d="M549 187V170l5 -3 5 3V187Z"/><path d="M558 187V175l5 -3 5 3V187Z"/><path d="M567 187V184l5 -3 5 3V187Z"/><path d="M576 187V186l5 -3 5 3V187Z"/><path d="M585 187V179l5 -3 5 3V187Z"/><path d="M594 187V171l5 -3 5 3V187Z"/><path d="M603 187V171l5 -3 5 3V187Z"/><path d="M612 187V177l5 -3 5 3V187Z"/><path d="M621 187V180l5 -3 5 3V187Z"/><path d="M630 187V174l5 -3 5 3V187Z"/><path d="M639 187V165l5 -3 5 3V187Z"/><path d="M648 187V162l5 -3 5 3V187Z"/><path d="M657 187V167l5 -3 5 3V187Z"/><path d="M666 187V173l5 -3 5 3V187Z"/><path d="M675 187V172l5 -3 5 3V187Z"/><path d="M684 187V165l5 -3 5 3V187Z"/><path d="M693 187V162l5 -3 5 3V187Z"/><path d="M702 187V167l5 -3 5 3V187Z"/><path d="M711 187V176l5 -3 5 3V187Z"/><path d="M720 187V180l5 -3 5 3V187Z"/><path d="M729 187V176l5 -3 5 3V187Z"/><path d="M738 187V170l5 -3 5 3V187Z"/><path d="M747 187V173l5 -3 5 3V187Z"/><path d="M756 187V181l5 -3 5 3V187Z"/><path d="M765 187V186l5 -3 5 3V187Z"/><path d="M774 187V182l5 -3 5 3V187Z"/><path d="M68 170V75h4v95m202 0V75h4v95M0 145h326v4H0Z"/><path d="M0 126Q40 122 70 78Q172 202 276 78Q316 134 378 135" fill="none" stroke="var(--near)" stroke-width="2"/><path stroke="var(--near)" d="M72 145V80.38439061174475"/><path stroke="var(--near)" d="M80 145V89.45442548779339"/><path stroke="var(--near)" d="M88 145V97.77641625035348"/><path stroke="var(--near)" d="M96 145V105.35036289942502"/><path stroke="var(--near)" d="M104 145V112.17626543500802"/><path stroke="var(--near)" d="M112 145V118.25412385710246"/><path stroke="var(--near)" d="M120 145V123.58393816570836"/><path stroke="var(--near)" d="M128 145V128.1657083608257"/><path stroke="var(--near)" d="M136 145V131.99943444245451"/><path stroke="var(--near)" d="M144 145V135.08511641059476"/><path stroke="var(--near)" d="M152 145V137.42275426524648"/><path stroke="var(--near)" d="M160 145V139.01234800640964"/><path stroke="var(--near)" d="M168 145V139.85389763408426"/><path stroke="var(--near)" d="M176 145V139.94740314827033"/><path stroke="var(--near)" d="M184 145V139.29286454896786"/><path stroke="var(--near)" d="M192 145V137.89028183617683"/><path stroke="var(--near)" d="M200 145V135.73965500989726"/><path stroke="var(--near)" d="M208 145V132.84098407012914"/><path stroke="var(--near)" d="M216 145V129.19426901687245"/><path stroke="var(--near)" d="M224 145V124.79950985012725"/><path stroke="var(--near)" d="M232 145V119.65670656989349"/><path stroke="var(--near)" d="M240 145V113.76585917617118"/><path stroke="var(--near)" d="M248 145V107.12696766896033"/><path stroke="var(--near)" d="M256 145V99.7400320482609"/><path stroke="var(--near)" d="M264 145V91.60505231407295"/><path d="M588 162v-43h14v43m-17-43 10-26 10 26ZM595 99V87h1v12m-10 25h18v4h-18z"/><path d="M694 160v-27q2-19 22-21q21 3 22 21v27m-53 0v-53l2-20 2 20v53m55 0v-56l2-20 2 20v56M716 116v-11h1v11"/></g><path fill="var(--sea)" d="M0 182h780v38H0Z"/><path stroke="var(--star)" opacity=".85" stroke-width="2.6" stroke-linecap="round" d="M396 188h55m-42 7h23m-9 7h33m-46 8h30"/><g fill="var(--deep)"><path d="M780 147q-20 0-31 8l-15 3-12 8-27 2-25 8-47 9h157Z"/><g class="vapur"><path d="M518 193h98l-10 10h-75zM531 181h71v3h-71zm6-9h56v3h-56zm16-14h8v15h-8zm22 0h8v15h-8zM568 150h2v23h-2z"/><path d="M538 175h54v6h-54zm-6 9h68v9h-68z" fill="var(--win)"/><path d="M535 188h63m-57-10h49" stroke="var(--deep)" stroke-width="3" stroke-dasharray="4 3"/></g><path d="M228 199h134l-24-4h-22v-18h-6v-23l-5-4-4-13-4 13-5 4v23h-8v12h-35zm72-60v-18h2v18Z"/></g><path d="M652 198h76m-62 9h29m-245 5h41m-681-15h76m566-6h32m65 5h9m24 11h50m-316 5h48" stroke="var(--glint)" opacity=".65" stroke-width="2.4" stroke-linecap="round"/><path class="sc-day" d="M325 96q10-3 16 3 1-8 12-10m-1 26q9-4 15 2 2-7 11-9m81-33q8 0 12 5 4-7 13-6M182 71q10-3 16 4 3-9 15-10" stroke="var(--deep)" stroke-width="3.3" stroke-linecap="round" fill="none"/><path class="sc-night" stroke="#fff4ca" stroke-width="2" d="M350 79h12m-6-6v12m130 3h8m-4-4v8m111-31h12m-6-6v12M210 72h9m-4-5v10"/></svg>
+  <div class="wrap">
+    <div class="titlerow">
+      <div class="tblock">
+        
+        <div class="steps wide-only"><button class="dstep" data-step="-1" data-ip="Önceki gün" aria-label="Önceki gün"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3 5 8l5 5"/></svg></button><button class="dstep" data-step="1" data-ip="Sonraki gün" aria-label="Sonraki gün"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg></button></div><div><h1 id="h1">Yurt Menüsü</h1><div class="eyebrow" id="eyebrow">Yükleniyor</div></div>
+        
+      </div>
+      <div class="actions">
+        <button class="pill" id="todayBtn" hidden>Bugün</button>
+        <label class="hsearch wide-only" for="hq"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input id="hq" type="search" placeholder="Yemek ara…" autocomplete="off" aria-label="Yemek ara"></label>
+        <button class="icon-btn" id="shareBtn" data-ip="Menüyü paylaş" hidden aria-label="Bu günün menüsünü görsel olarak paylaş">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6"/><path d="M6.5 9H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 18h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 9h-1.5"/></svg>
+        </button>
+        <button class="icon-btn wide-only" id="setBtn" data-ip="Ayarlar" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button>
+      </div>
+    </div>
+  </div></div>
+  <div class="week" id="week" hidden></div>
+</header>
+
+<main><div class="wrap">
+  <section class="view" id="v-gun"><div class="loading">Menü yükleniyor…</div></section>
+  <section class="view" id="v-ay" hidden></section>
+  <section id="v-hafta" aria-label="Haftanın akşam yemekleri" hidden></section>
+  <section class="view" id="v-ara" hidden></section>
+  <section class="view" id="v-ayar" hidden></section>
+</div></main>
+<div class="modal-bg" id="modalBg" hidden></div>
+
+<nav class="tabs" role="tablist"><div class="wrap">
+  <button class="tab" role="tab" data-tab="gun" aria-selected="true">
+    <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 16h20M6 20h12M3 8l2 1m2-6 1.5 2M12 2v2m5-1-1.5 2M21 8l-2 1M6 16a6 6 0 1 1 12 0"/></svg>Gün</button>
+  <button class="tab" role="tab" data-tab="ay" aria-selected="false">
+    <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 10h18M7.5 2v5m9-5v5M8 14h.2m4 0h.2m4 0h.2M8 18h.2m4 0h.2"/></svg>Ay</button>
+  <button class="tab" role="tab" data-tab="ara" aria-selected="false">
+    <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></svg>Ara</button>
+  <button class="tab" role="tab" data-tab="ayar" aria-selected="false">
+    <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Ayarlar</button>
+</div></nav>
+<div class="float" id="float"><div id="install" hidden></div><div id="tanit" hidden></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="ip" id="ip" aria-hidden="true" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+// Kod kendi alanında: tarayıcı eklentilerinin sayfaya eklediği global adlarla (ör. S) çakışmasın.
+(() => {
+const APP_VERSION = '6a275f9'; // iç parmak izi: telefonlar yeni sürümü bundan tanır
+// Ekranda görünen ad, ör. "4.12 · 17 Kasım" (derlemede git geçmişinden doldurulur)
+const VERSION_NAME = '5.15', VERSION_DATE = '2026-12-24';
+const ALG = {1:'Gluten',2:'Kabuklu deniz ürünü',3:'Yumurta',4:'Süt',5:'Balık',6:'Hardal',7:'Yer fıstığı',8:'Soya',9:'Kereviz',10:'Acı bakla',11:'Sert kabuklu yemiş',12:'Sülfit',13:'Yumuşakça',14:'Susam'};
+const ALG_SHORT = {...ALG,2:'Kabuklu',11:'Kuruyemiş'};
+const store = {
+  get(k){try{const v=localStorage.getItem('yurtmenu.'+k);return v?JSON.parse(v):null}catch(e){return null}},
+  set(k,v){try{localStorage.setItem('yurtmenu.'+k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem('yurtmenu.'+k)}catch(e){}},
+};
+store.del('archive'); // v2'de telefona yüklenen menüler artık kullanılmıyor
+
+/* ---------- kullanım sayacı (GoatCounter) ---------- */
+// Pano: https://yurtmenu.goatcounter.com — çerez yok, kişiyi tanıyan bilgi gönderilmez.
+// Sahibin cihazı: siteyi bir kez sonuna #saymabeni ekleyerek aç (geri almak için #sayyine).
+if(location.hash === '#saymabeni' || location.hash === '#sayyine'){
+  location.hash === '#saymabeni' ? store.set('saymabeni', true) : store.del('saymabeni');
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const LOCAL = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const sayimlar = window.__sayimlar = []; // yerelde denerken gönderilmez, buraya yazılır
+function say(path, event = true, title = ''){
+  try{
+    sayimlar.push(path);
+    if(LOCAL || store.get('saymabeni')) return;
+    const q = {p: path, e: event, t: title || path, s: [screen.width, screen.height, devicePixelRatio || 1].join(','), rnd: Math.random().toString(36).slice(2)};
+    if(!event && document.referrer && !document.referrer.startsWith(location.origin)) q.r = document.referrer; // yenileme kendi sitesini "geliş yeri" yazmasın
+    new Image().src = 'https://yurtmenu.goatcounter.com/count?' + new URLSearchParams(q);
+  }catch(e){}
+}
+
+/* ---------- hareket ---------- */
+// Kısa geçişler. Telefonda "hareketi azalt" açıksa hiçbiri çalışmaz.
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
+const WIDE = matchMedia('(min-width: 1000px)'); // CSS'teki geniş ekran eşiğiyle aynı
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+function anim(el, frames, o = {}){
+  if(!el || REDUCED.matches || !el.animate) return null;
+  // Tek kareyle verilen genişlik/yükseklik: diğer uç "auto" olduğundan tarayıcı ara değer bulamaz, ölçüp yazarız
+  const f = frames[0], size = frames.length === 1 && ['height', 'width'].filter(k => k in f);
+  if(size && size.length){
+    const cs = getComputedStyle(el), end = {offset: 1 - f.offset, overflow: 'hidden'};
+    size.forEach(k => { end[k] = cs[k]; }); f.overflow = 'hidden';
+    frames = f.offset ? [end, f] : [f, end];
+  }
+  return el.animate(frames, {duration: 240, easing: EASE, ...o});
+}
+function stopAnims(el){ if(el && el.getAnimations) el.getAnimations().forEach(a => a.cancel()); }
+function rise(el, base = ''){ stopAnims(el); anim(el, [{opacity: 0, transform: `${base} translateY(14px)`}, {opacity: 1, transform: `${base} translateY(0)`}], {duration: 260}); }
+function hideAnimated(el, base = ''){
+  if(el.hidden) return;
+  stopAnims(el);
+  const a = anim(el, [{opacity: 1, transform: `${base} translateY(0)`}, {opacity: 0, transform: `${base} translateY(10px)`}], {duration: 160, easing: 'ease-in'});
+  if(!a){ el.hidden = true; return; }
+  a.finished.then(() => { el.hidden = true; }, () => {});
+}
+
+// Kural: ekranda değişen hiçbir şey aniden değişmez. Yeni bir değişiklik eklerken aşağıdakilerden birini kullan.
+// shown: öğeyi gösterir/gizler. from: gizliykenki hâli; yarıda yön değişirse yenisi başlar.
+function shown(el, show, from = {opacity: 0, transform: 'scale(.85)'}){
+  show = !!show; if(el._show === undefined) el._show = !el.hidden;
+  if(el._show === show) return;
+  el._show = show; stopAnims(el);
+  if(show){ el.hidden = false; anim(el, [{...from, offset: 0}], {duration: 240}); return; }
+  const a = anim(el, [{...from, offset: 1}], {duration: 170, easing: 'ease-in'});
+  if(!a){ el.hidden = true; return; }
+  a.finished.then(() => { el.hidden = true; }, () => {});
+}
+// Açılır kapanır yükseklik (hafta şeridi): altındaki sayfa da birlikte kayar.
+const flat = {height: '0px', paddingBlock: '0px', opacity: 0};
+// Başlıktaki düğme: eni de açılır; "Bugün" en solda durur ki arama kutusu yerinden oynamasın (-8px: aradaki boşluk)
+const slim = {width: '0px', paddingInline: '0px', marginRight: '-8px', opacity: 0};
+// swapText: yazı değiştiyse yenisi yönüne göre kayarak belirir.
+function swapText(el, text, dx = 0, dy = 6){
+  if(el.textContent === text) return;
+  el.textContent = text; stopAnims(el);
+  anim(el, [{opacity: 0, transform: `translate(${dx}px,${dx ? 0 : dy}px)`, offset: 0}], {duration: 260});
+}
+// fade: tema, yazı boyutu gibi bütün ekranı değiştiren işler eskiyle yeni arasında yumuşak geçer.
+function fade(fn){ if(REDUCED.matches || !document.startViewTransition || document.hidden){ fn(); return; }
+  const t = document.startViewTransition(fn), skip = () => {}; // art arda basınca önceki geçiş iptal olur
+  t.ready.catch(skip); t.finished.catch(skip);
+}
+// moveSel: seçili düğmenin zemini eski yerinden (oldR) kayarak gelir. Oran, büyütülmüş (zoom) geniş ekran içindir.
+function moveSel(btn, oldR){
+  if(!btn || !oldR || !oldR.width || REDUCED.matches || !btn.animate) return;
+  const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn), z = r.width / parseFloat(cs.width) || 1;
+  const g = document.createElement('i'); g.className = 'sghost'; g.style.background = cs.backgroundColor; g.style.boxShadow = cs.boxShadow;
+  btn.append(g); btn.classList.add('ghosted');
+  const a = anim(g, [{transform: `translate(${(oldR.left - r.left) / z}px,${(oldR.top - r.top) / z}px)`}, {transform: 'none'}], {duration: 280});
+  const done = () => { g.remove(); btn.classList.remove('ghosted'); };
+  a.finished.then(done, done);
+}
+// keyed: liste yeniden çizilince kalan satırlar yeni yerine kayar, yeni gelenler belirir. key: data-ak
+function keyed(box, draw){
+  const old = new Map(), tops = () => [...box.querySelectorAll('[data-ak]')].map(e => [e.dataset.ak, e]);
+  tops().forEach(([k, e]) => old.set(k, e.getBoundingClientRect().top));
+  draw();
+  if(REDUCED.matches) return;
+  let n = 0;
+  tops().forEach(([k, e]) => {
+    const top = e.getBoundingClientRect().top; if(top > innerHeight + 200) return;
+    if(!old.has(k)) anim(e, [{opacity: 0, transform: 'translateY(8px)', offset: 0}], {duration: 240, delay: Math.min(n++, 8) * 22, fill: 'backwards'});
+    else if(!e.parentNode.closest('[data-ak]') && Math.abs(old.get(k) - top) > 1) anim(e, [{transform: `translateY(${old.get(k) - top}px)`, offset: 0}], {duration: 280});
+  });
+}
+
+/* ---------- durum ---------- */
+// Favori renkleri: [ad, okunuşu, renk]; 'kapali' o öğünün parlamasını kapatır
+const FAV_COLORS = [['sari','Sarı','#FFB52E'],['mercan','Mercan','#FF7A5C'],['pembe','Pembe','#FF74B4'],['mor','Mor','#A884FF'],['mavi','Mavi','#4DAEFF'],['yesil','Yeşil','#3FCB88'],['kapali','Kapalı','']];
+const S = {
+  fav: null, // favori yemekler: sadeleştirilmiş ad → ekranda yazılan ad (yalnız bu cihazda durur)
+  favColor: {kahvalti: 'sari', aksam: 'mor', ...store.get('favRenk')},
+  data: null, sel: null, tab: 'gun', month: null, q: '', today: null,
+  algOff: new Set(store.get('algHidden') || []), // dokununca açılan satırda gösterilmeyecek alerjenler
+  pastInSearch: !!store.get('pastInSearch'),
+  theme: store.get('theme') || 'system',
+  big: !!store.get('bigText'),
+  kcal: store.get('kcal') !== false,
+  nextMeal: store.get('nextMeal') !== false, // yemek saati geçtiyse sonraki öğünü göster
+  follow: true, // seçili gün saate göre kendiliğinden mi seçildi (kullanıcı başka güne geçince false)
+};
+const SITE = 'https://yurtmenu.github.io/', GITHUB = 'https://github.com/yurtmenu/yurtmenu.github.io', APK_URL = GITHUB + '/releases/latest/download/yurt-menusu.apk';
+const APK = window.YurtApp; // yalnız Android uygulamasında var; diğer ucu android/…/MainActivity.kt'deki Bridge
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const ymd = (y,m,d) => `${y}-${pad(m)}-${pad(d)}`;
+const lowerTR = s => s.toLocaleLowerCase('tr-TR');
+const fold = s => lowerTR(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+S.fav = new Map((store.get('favoriler') || []).map(n => [fold(n), n]));
+const toDate = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const keyOf = d => ymd(d.getFullYear(), d.getMonth()+1, d.getDate());
+const todayKey = () => keyOf(new Date());
+const addDays = (k, n) => { const d = toDate(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const fmt = (k, o) => toDate(k).toLocaleDateString('tr-TR', o);
+const cap = s => s.replace(/^\p{L}/u, c => c.toLocaleUpperCase('tr-TR'));
+const monthName = mo => cap(fmt(mo + '-01', {month:'long', year:'numeric'}));
+// Yemekhane saatleri: kahvaltı hafta sonu bir saat geç.
+const isWeekend = k => [0, 6].includes(toDate(k).getDay());
+const breakfastEnd = k => isWeekend(k) ? 11 : 10;
+const DINNER_END = 21;
+function mealHours(key, k){
+  if(key === 'kahvalti') return isWeekend(k) ? '08:00–11:00' : '07:00–10:00';
+  if(key === 'aksam') return '18:00–21:00';
+  return '';
+}
+function versionLabel(){
+  if(VERSION_NAME.startsWith('__')) return APP_VERSION; // derlenmemiş dosya
+  if(!/^\d{4}-\d\d-\d\d$/.test(VERSION_DATE)) return VERSION_NAME;
+  const sameYear = VERSION_DATE.startsWith(String(new Date().getFullYear()));
+  return VERSION_NAME + ' · ' + fmt(VERSION_DATE, sameYear ? {day:'numeric', month:'long'} : {day:'numeric', month:'long', year:'numeric'});
+}
+const kfmt = n => n == null ? '' : n.toLocaleString('tr-TR');
+const months = () => [...new Set(S.data.keys.map(k => k.slice(0,7)))];
+
+function nearestKey(k){
+  const ks = S.data.keys;
+  if(S.data.days[k]) return k;
+  if(k < ks[0]) return ks[0];
+  if(k > ks[ks.length-1]) return ks[ks.length-1];
+  return ks.find(x => x > k) || ks[ks.length-1];
+}
+
+/* ---------- tema ---------- */
+function applyTheme(){
+  const root = document.documentElement;
+  if(S.theme === 'light' || S.theme === 'dark') root.setAttribute('data-theme', S.theme); else root.removeAttribute('data-theme');
+  requestAnimationFrame(() => {
+    const c = n => getComputedStyle(root).getPropertyValue(n).trim();
+    $('themeColor').setAttribute('content', c('--sky'));
+    if(APK) APK.bars(c('--sky'), c(WIDE.matches ? '--bg' : '--bar')); // telefonun üst ve alt çubuğu
+  });
+}
+// Telefonda sayfa en alttayken son öğün, gün şeridi ile sekme çubuğunun tam ortasında durur (sığıyorsa);
+// önceki öğün dibe yaklaşırken silinir (fadeFirst), yukarıda ucu görünmez.
+let endGap = 0;
+function fitEnd(){
+  const v = $('v-gun'), ms = v.querySelectorAll('.meal'), hint = v.querySelector('.taphint'), st = v.style;
+  st.removeProperty('--dip'); st.removeProperty('--ara'); endGap = 0; fadeFirst();
+  if(WIDE.matches || ms.length < 2 || !v.offsetWidth || v.querySelector('.item.open')) return;
+  const seen = document.querySelector('.tabs').getBoundingClientRect().top - (document.querySelector('.top').offsetHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--skyh')) - 8);
+  const g = Math.floor((seen - ms[ms.length - 1].offsetHeight - (hint ? 20 : 0)) / (hint ? 3 : 2));
+  if(g < 21 || g > 110) return;
+  st.setProperty('--dip', g - 21 + 'px'); st.setProperty('--ara', Math.max(30, Math.min(48, g)) + 'px'); endGap = g; fadeFirst();
+}
+function fadeFirst(){
+  const m = $('v-gun').querySelector('.meal'); if(!m || WIDE.matches) return;
+  const end = document.documentElement.scrollHeight - innerHeight, far = Math.min(endGap, end / 2);
+  m.style.opacity = !endGap || end < 40 || m.querySelector('.item.open') ? '' : Math.max(0, Math.min(1, (end - scrollY - 4) / far));
+}
+addEventListener('scroll', () => { if(endGap && S.tab === 'gun') fadeFirst(); }, {passive: true});
+function applyPrefs(){
+  const c = document.documentElement.classList;
+  c.toggle('big', S.big); c.toggle('no-kcal', !S.kcal);
+  for(const m in S.favColor){
+    const x = FAV_COLORS.find(f => f[0] === S.favColor[m]);
+    document.documentElement.style.setProperty('--fav-' + m, x && x[2] || 'var(--muted)');
+  }
+}
+const mq = matchMedia('(prefers-color-scheme: dark)');
+if(mq.addEventListener) mq.addEventListener('change', applyTheme);
+
+/* ---------- favoriler ---------- */
+const isFav = name => S.fav.has(fold(name));
+const HEART = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.1-8.5 11-8.5 11Z"/></svg>';
+const favIn = (k, m) => { const d = S.data.days[k], meal = d && d[m]; return S.fav.size && meal ? meal.groups.flatMap(g => g.items).filter(i => isFav(i.name)) : []; };
+const glows = (k, m) => S.favColor[m] !== 'kapali' && favIn(k, m).length > 0;
+// Günün parlama sınıfları: takvim ve hafta şeridi aynısını kullanır
+const favClass = k => { const a = glows(k, 'kahvalti'), b = glows(k, 'aksam'); return 'fday' + (a || b ? ' f' : '') + (a ? ' fk' : '') + (b ? ' fa' : '') + (k < S.today ? ' gec' : ''); };
+// Çizili günleri yeniden çizmeden günceller: yeni yanan gün ışığıyla belirir, sönen gün solar
+function paintFav(){
+  document.querySelectorAll('.cal .fday,.day.fday').forEach(b => {
+    const want = favClass(b.dataset.k).split(' '), all = ['f', 'fk', 'fa', 'gec'], was = all.filter(c => b.classList.contains(c)).join();
+    all.forEach(c => b.classList.toggle(c, want.includes(c)));
+    if(b.matches('.cal .f') && was !== all.filter(c => want.includes(c)).join()) anim(b, [{opacity: 0, transform: 'scale(.5)', offset: 0}], {duration: 520, pseudoElement: '::before'});
+  });
+}
+function toggleFav(name, from){
+  const key = fold(name), on = !S.fav.has(key);
+  on ? S.fav.set(key, name) : S.fav.delete(key);
+  store.set('favoriler', [...S.fav.values()]); say('favori/' + (on ? 'ekle' : 'cikar') + (from || ''));
+  document.querySelectorAll('.item').forEach(li => { if(fold(li.querySelector('.chip').textContent) === key) li.classList.toggle('fav', on); });
+  document.querySelectorAll('.fv').forEach(b => { if(fold(b.dataset.fav) === key) b.setAttribute('aria-pressed', on); });
+  paintFav();
+  if(on) closeIntro();
+  return on;
+}
+// Bir kerelik tanıtım kartı: kapatılınca ya da ilk kalbe basılınca bir daha çıkmaz
+function maybeShowIntro(){
+  if(store.get('favTanitildi') || S.fav.size || !$('install').hidden || !S.data) return;
+  const box = $('tanit'), d = (c, n, t) => `<span><i class="fday f ${c} num">${n}</i>${t}</span>`;
+  say('tanitim/favori/goster');
+  box.innerHTML = `<div class="inst" role="region" aria-label="Yeni özellik: favori yemekler"><div class="inst-h"><div><b>Sevdiğin yemeğin günü parlasın</b></div></div><div class="demo">${d('fk', 12, 'Kahvaltıda')}${d('fa', 18, 'Akşamda')}${d('fk fa', 24, 'İkisinde de')}</div><div class="inst-a"><p>Yemeğe dokun, kalbe bas.</p><button class="go" id="tanitKapat">Tamam</button></div></div>`;
+  box.hidden = false; rise(box);
+}
+function closeIntro(){ if(!store.get('favTanitildi')) store.set('favTanitildi', true); hideAnimated($('tanit')); }
+
+/* ---------- başlık ---------- */
+let headKey = null; // başlıkta en son gösterilen gün: yeni tarih hangi yönden gelsin
+function renderHeader(){
+  const t = S.today, k = S.sel, wide = WIDE.matches;
+  if(wide){ $('week').hidden = S.tab !== 'gun'; $('week')._show = undefined; }
+  else shown($('week'), S.tab === 'gun', flat);
+  shown($('todayBtn'), (S.tab === 'gun' || wide) && k !== t && !!S.data.days[t], slim);
+  shown($('shareBtn'), S.tab === 'gun' && !!S.data.days[k], slim);
+  if(wide){
+    document.querySelectorAll('[data-step]').forEach(b => { b.disabled = !neighbor(+b.dataset.step); });
+    if($('hq') !== document.activeElement) $('hq').value = S.q;
+  }
+  // Geniş ekranda başlık her zaman seçili günü gösterir (takvim ve arama yanda/altta)
+  if(S.tab === 'gun' || wide){
+    const near = k === t || k === addDays(t,1) || k === addDays(t,-1);
+    const wd = cap(fmt(k, {weekday:'long'}));
+    const dx = headKey && headKey !== k ? (k > headKey ? 18 : -18) : 0; headKey = k;
+    swapText($('h1'), fmt(k, {day:'numeric', month:'long'}), dx);
+    swapText($('eyebrow'), near ? `${k === t ? 'Bugün' : k > t ? 'Yarın' : 'Dün'}, ${wd}` : wd, dx);
+    renderWeek();
+  } else if(S.tab === 'ay'){
+    headKey = null;
+    const n = months().length;
+    swapText($('eyebrow'), n > 1 ? `${n} aylık menü` : 'Menü takvimi');
+    swapText($('h1'), 'Takvim');
+  } else if(S.tab === 'ara'){
+    headKey = null;
+    swapText($('eyebrow'), S.pastInSearch ? 'Tüm aylarda' : 'Bugünden sonrası');
+    swapText($('h1'), 'Yemek ara');
+  } else {
+    headKey = null;
+    swapText($('eyebrow'), 'Yurt Menüsü');
+    swapText($('h1'), 'Ayarlar');
+  }
+}
+const weekMon = k => addDays(k, -((toDate(k).getDay() + 6) % 7));
+// Şerit menüdeki tüm günleri (tam haftalar halinde) tek sırada tutar; ekranda 7 gün görünür.
+let weekSig = '', weekReveal = 'instant';
+function renderWeek(){
+  const wk = $('week'), t = S.today, ks = S.data.keys;
+  const a = weekMon(ks[0]), b = addDays(weekMon(ks[ks.length-1]), 6), sig = a + b + t;
+  let tr = $('wtrack');
+  if(!tr || sig !== weekSig){
+    weekSig = sig;
+    const chev = dir => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${dir < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg>`;
+    let h = `<button class="nav" data-wk="-1" aria-label="Önceki günler">${chev(-1)}</button><div class="wtrack" id="wtrack">`;
+    for(let k = a; k <= b; k = addDays(k, 1)){
+      const has = !!S.data.days[k];
+      h += `<button class="day ${favClass(k)}${k===t?' today':''}${has?'':' empty'}" data-k="${k}" ${has?'':'disabled'} aria-label="${fmt(k,{weekday:'long',day:'numeric',month:'long'})}"><span class="wd">${fmt(k,{weekday:'short'}).slice(0,3)}</span><span class="dn num">${toDate(k).getDate()}</span></button>`;
+    }
+    h += `</div><button class="nav" data-wk="1" aria-label="Sonraki günler">${chev(1)}</button>`;
+    wk.innerHTML = h; tr = $('wtrack');
+    tr.addEventListener('scroll', updWeekNav, {passive: true});
+  }
+  wk.classList.remove('ghosting'); tr.querySelectorAll('.wghost').forEach(g => g.remove());
+  tr.querySelectorAll('.day.sel').forEach(d => d.classList.remove('sel'));
+  const sd = tr.querySelector(`.day[data-k="${S.sel}"]`); if(sd) sd.classList.add('sel');
+  // Seçili gün görünmüyorsa şerit o günün haftasına kayar
+  if(!dayVisible(S.sel)) weekScrollTo(dayIndex(weekMon(S.sel)), weekReveal);
+  updWeekNav();
+}
+const dayW = () => { const tr = $('wtrack'); return tr ? tr.clientWidth / 7 : 0; };
+const dayIndex = k => Math.round((toDate(k) - toDate(weekSig.slice(0, 10))) / 864e5);
+function dayVisible(k){
+  const tr = $('wtrack'), w = dayW(); if(!tr || !w) return true;
+  const x = dayIndex(k) * w;
+  return x >= tr.scrollLeft - 1 && x + w <= tr.scrollLeft + tr.clientWidth + 1;
+}
+let weekTarget = null, weekTargetT = 0;
+function weekScrollTo(i, behavior){
+  const tr = $('wtrack'), w = dayW(); if(!tr || !w) return;
+  const max = Math.round((tr.scrollWidth - tr.clientWidth) / w);
+  i = Math.max(0, Math.min(max, i));
+  weekTarget = i; weekTargetT = performance.now();
+  tr.scrollTo({left: i * w, behavior: REDUCED.matches ? 'instant' : behavior});
+}
+// Oklar seçili günü değiştirmez, şeridi iki gün kaydırır (art arda basınca hedef birikir)
+function weekNudge(dir){
+  const tr = $('wtrack'), w = dayW(); if(!tr || !w) return;
+  const base = weekTarget != null && performance.now() - weekTargetT < 450 ? weekTarget : Math.round(tr.scrollLeft / w);
+  weekScrollTo(base + 2 * dir, 'smooth');
+}
+function updWeekNav(){
+  const tr = $('wtrack'), wk = $('week'); if(!tr) return;
+  const p = wk.querySelector('[data-wk="-1"]'), n = wk.querySelector('[data-wk="1"]');
+  if(p) p.disabled = tr.scrollLeft <= 1;
+  if(n) n.disabled = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 1;
+}
+
+/* ---------- Gün ---------- */
+const MEAL_ICON = {
+  kahvalti: `<svg aria-hidden="true" viewBox="0 0 48 48" width="42" height="42" fill="currentColor"><path d="M24 3v4" transform="rotate(0 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(30 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(60 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(90 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(120 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(150 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(180 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(210 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(240 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(270 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(300 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M24 3v4" transform="rotate(330 24 24)" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><circle cx="24" cy="24" r="12.5"/></svg>`,
+  aksam: `<svg aria-hidden="true" viewBox="0 0 48 48" width="42" height="42" fill="currentColor"><g transform=""><path d="M28 4A20 20 0 1 0 44 30 17 17 0 0 1 28 4Z"/><path d="m35 6 2.2 6.8L44 15l-6.8 2.2L35 24l-2.2-6.8L26 15l6.8-2.2ZM24 21l1.1 3.9L29 26l-3.9 1.1L24 31l-1.1-3.9L19 26l3.9-1.1Z"/></g></svg>`,
+};
+// Yemek bir düğmedir; dokununca kalori, alerjen ve arama bağlantısı kendi satırının altında açılır (toggleItem).
+function itemsHTML(items, tag = 'button'){
+  return `<ul class="items">${items.map(it => `<li class="item${isFav(it.name) ? ' fav' : ''}">${tag === 'button' ? `<button class="chip" data-item aria-expanded="false" data-name="${esc(it.name)}" data-kcal="${it.kcal ?? ''}" data-mak="${(it.mak || []).join(',')}" data-alg="${it.alg.join(',')}">${esc(it.name)}</button>` : `<span class="chip">${esc(it.name)}</span>`}</li>`).join('')}</ul>`;
+}
+function detailHTML(b){
+  const {name, kcal} = b.dataset, alg = b.dataset.alg.split(',').filter(Boolean).map(Number).filter(a => !S.algOff.has(a));
+  // Makrolar yurdun verisi değil, kaloriden tahmin (araclar/makro.mjs); bunu Ayarlar'daki kalori satırı söyler
+  const mak = b.dataset.mak ? b.dataset.mak.split(',').map(Number) : [];
+  const line = (kcal !== '' ? `<span><b>${kfmt(+kcal)}</b> kcal</span>` : '')
+    + mak.map((n, i) => `<span><b>${Math.round(n)}</b><span class="g"> g</span> <span class="uzun">${['protein','karb.','yağ'][i]}</span><span class="kisa" aria-hidden="true">${'PKY'[i]}</span></span>`).join('');
+  return `<div class="irow"><div class="itxt">${line ? `<div class="mak kc num">${line}</div>` : ''}${alg.length ? `<div class="alg">İçerebilir: ${alg.map(a => esc(ALG_SHORT[a] || a)).join(', ')}</div>` : ''}</div><a class="gq" href="https://www.google.com/search?tbm=isch&amp;q=${encodeURIComponent(name)}" target="_blank" rel="noopener" data-ip="Fotoğraflarına bak" aria-label="${esc(name)} fotoğraflarını Google'da ara"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.2"/><circle cx="8.7" cy="9.4" r="1.5"/><path d="m4 16.6 4-3.7a1.8 1.8 0 0 1 2.4 0l2 1.8 2.3-2.4a1.8 1.8 0 0 1 2.5-.1l3.2 2.9"/></svg></a></div>`;
+}
+function renderDay(){
+  const v = $('v-gun'), k = S.sel, day = S.data.days[k], t = S.today;
+  let h = '';
+  if(!S.data.days[t] && t > S.data.keys[S.data.keys.length-1]){
+    h += `<div class="notice"><b>${esc(monthName(t.slice(0,7)))}</b> menüsü henüz eklenmedi. Yurt yeni menüyü paylaşınca burada kendiliğinden görünecek.</div>`;
+  }
+  if(!day){ v.innerHTML = h + `<div class="meal"><div class="nomeal">Bu gün için menü yok.</div></div>`; return; }
+  for(const m of S.data.meals){
+    const meal = day[m.key]; if(!meal) continue;
+    const main = meal.groups[0];
+    const hrs = mealHours(m.key, k);
+    h += `<article class="meal" data-meal="${m.key}"><div class="mhead">${MEAL_ICON[m.key] || ''}<div><h2>${esc(meal.label)}</h2><div class="mmeta num">${hrs ? `<span>${hrs}</span>` : ''}${main.total!=null ? `<span class="kc">${kfmt(main.total)} kcal</span>` : ''}</div></div></div><div>`;
+    meal.groups.forEach((gr, i) => {
+      h += `<div class="group">${i > 0 ? `<div class="ghead"><span>${esc(gr.label)}</span>${gr.total!=null ? `<span class="num kc">${kfmt(gr.total)} kcal</span>` : ''}</div>` : ''}${itemsHTML(gr.items)}</div>`;
+    });
+    h += `</div></article>`;
+  }
+  // İlk kez bir yemeğe dokunulana kadar görünen ipucu
+  if(!store.get('yemekAcildi')) h += `<p class="hint taphint">Kalori ve makrolar için yemeğe dokun.</p>`;
+  v.innerHTML = h;
+}
+
+/* ---------- Haftanın akşamları (yalnız geniş ekran) ---------- */
+// Seçili günün haftası; ay başında/sonunda da hep yedi gün görünsün diye menüdeki günlere göre kayar.
+function renderWeekDinners(){
+  const v = $('v-hafta'), ks = S.data.keys, mon = weekMon(S.sel);
+  const i = Math.max(0, Math.min(ks.findIndex(k => k >= mon), ks.length - 7));
+  const oldS = v.querySelector('.sel'), oldR = oldS && oldS.getBoundingClientRect(), oldK = v.dataset.ilk, seen = !v.hidden && !v.classList.contains('leaving');
+  v.innerHTML = `<h2>${MEAL_ICON.aksam}Haftanın akşamları</h2><div class="wk7">${ks.slice(i, i + 7).map(k => {
+    const m = S.data.days[k].aksam, names = m ? m.groups[0].items.slice(1, 3).map(x => x.name) : [];
+    return `<button data-k="${k}" data-hafta class="${k === S.sel ? 'sel' : ''}"${k === S.sel ? ' aria-current="date"' : ''}><b class="num">${fmt(k, {day:'numeric'})} ${cap(fmt(k, {weekday:'long'}))}</b>${names.map(n => `<span>${esc(n)}</span>`).join('')}</button>`;
+  }).join('')}</div>`;
+  v.dataset.ilk = ks[i];
+  fitWeek(seen);
+  if(v.hidden || v.classList.contains('leaving') || !seen) return;
+  if(oldK === ks[i]) moveSel(v.querySelector('.sel'), oldR);
+  else anim(v.querySelector('.wk7'), [{opacity: 0, transform: `translateX(${ks[i] > oldK ? 40 : -40}px)`, offset: 0}], {duration: 280});
+}
+// Şerit yalnızca sayfayı kaydırtmadan sığıyorsa görünür.
+function fitWeek(seen = !$('v-hafta').hidden && !$('v-hafta').classList.contains('leaving')){
+  const v = $('v-hafta');
+  stopAnims(v); v.classList.remove('leaving');
+  v.hidden = !(WIDE.matches && S.data && S.tab === 'gun' && S.data.keys.length >= 7);
+  if(!v.hidden && document.documentElement.scrollHeight > innerHeight + 1) v.hidden = true;
+  if(!v.hidden){ if(!seen) anim(v, [{opacity: 0, transform: 'translateY(14px)', offset: 0}], {duration: 260}); return; }
+  if(!seen || !WIDE.matches) return;
+  // yer kaplamadan solarak gider
+  v.classList.add('leaving'); v.hidden = false;
+  const end = () => { v.classList.remove('leaving'); v.hidden = true; };
+  const a = anim(v, [{opacity: 0, transform: 'translateY(14px)', offset: 1}], {duration: 170, easing: 'ease-in'});
+  if(a) a.finished.then(end, () => {}); else end();
+}
+
+/* ---------- Ay ---------- */
+// Ay değişimi (ok ya da kaydırma): yeni ayın günleri yönüne göre kayarak gelir.
+const monthNeighbor = dir => { const ms = months(); return ms[ms.indexOf(S.month) + dir]; };
+function changeMonth(dir, how){
+  const m = monthNeighbor(dir); if(!m) return;
+  say('takvim/' + how);
+  S.month = m; render();
+}
+function renderMonth(){
+  const v = $('v-ay'), t = S.today, ms = months(), mi = ms.indexOf(S.month);
+  const oldM = v.dataset.ay, oldK = v.dataset.gun, oldB = v.querySelector('.cal .sel'), oldR = oldB && oldB.getBoundingClientRect(), oldC = v.querySelector('.mcard'), oldH = oldC && getComputedStyle(oldC).height;
+  const [y, m] = S.month.split('-').map(Number), lead = (new Date(y, m-1, 1).getDay() + 6) % 7, n = new Date(y, m, 0).getDate();
+  const chev = dir => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${dir < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg>`;
+  let h = `<div class="mcard"><div class="cal-h"><button data-mo="-1" ${mi<=0?'disabled':''} data-ip="Önceki ay" aria-label="Önceki ay">${chev(-1)}</button><h2>${esc(monthName(S.month))}</h2><button data-mo="1" ${mi>=ms.length-1?'disabled':''} data-ip="Sonraki ay" aria-label="Sonraki ay">${chev(1)}</button></div><div class="cal" style="--an:-${Math.round(performance.now() % 6400)}ms">`;
+  ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].forEach(w => h += `<div class="wh">${w}</div>`);
+  for(let i = 0; i < lead; i++) h += '<div></div>';
+  for(let d = 1; d <= n; d++){
+    const k = ymd(y, m, d), day = S.data.days[k];
+    h += `<button data-k="${k}" class="num ${favClass(k)}${k===t?' today':''}${k===S.sel?' sel':''}" ${day?'':'disabled'} aria-label="${fmt(k,{day:'numeric',month:'long',weekday:'long'})}">${d}</button>`;
+  }
+  h += `</div></div>`;
+  // Telefonda takvimin altında seçili günün akşam yemeği (geniş ekranda menünün kendisi zaten yanda)
+  const day = S.data.days[S.sel], dn = day && (day.aksam || Object.values(day)[0]), bf = day && day.aksam ? favIn(S.sel, 'kahvalti') : [];
+  if(dn) h += `<div class="msum meal" data-meal="${day.aksam ? 'aksam' : 'kahvalti'}"><h2>${fmt(S.sel, {day:'numeric', month:'long'})} ${cap(fmt(S.sel, {weekday:'long'}))}</h2><h3>${MEAL_ICON[day.aksam ? 'aksam' : 'kahvalti']}${esc(dn.label)}</h3>${bf.length ? `<p class="hint mfav">Kahvaltıda favorin var: ${esc(bf.map(i => i.name).join(', '))}</p>` : ''}<div class="group">${itemsHTML(dn.groups[0].items, 'span')}</div><button class="cta" data-open>Günün menüsünü aç</button></div>`;
+  v.innerHTML = h; v.dataset.ay = S.month; v.dataset.gun = S.sel;
+  if(!oldC || !v.offsetWidth) return; // ilk çizim ya da sayfa gizliydi
+  if(oldM !== S.month){
+    const from = [{opacity: 0, transform: `translateX(${S.month > oldM ? 48 : -48}px)`, offset: 0}], card = v.querySelector('.mcard');
+    anim(v.querySelector('.cal'), from); anim(v.querySelector('.cal-h h2'), from);
+    if(getComputedStyle(card).height !== oldH) anim(card, [{height: oldH, offset: 0}], {duration: 280});
+  } else if(oldK !== S.sel) moveSel(v.querySelector('.cal .sel'), oldR);
+  if(oldK !== S.sel) anim(v.querySelector('.msum'), [{opacity: 0, transform: 'translateY(10px)', offset: 0}], {duration: 260});
+}
+
+/* ---------- Ara ---------- */
+function renderSearchView(){
+  const res = `<div id="res" style="display:flex;flex-direction:column;gap:12px"></div>`;
+  // Geniş ekranda arama kutusu üst çubukta
+  if(WIDE.matches){ $('v-ara').innerHTML = res; renderResults(); return; }
+  $('v-ara').innerHTML = `<label class="search" for="q"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="m10.6 10.6 3.4 3.4"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Mantı, baklava, köfte…" autocomplete="off" value="${esc(S.q)}"></label><div id="res" style="display:flex;flex-direction:column;gap:12px"></div>`;
+  renderResults();
+}
+function renderResults(){ const box = $('res'); if(box) keyed(box, () => drawResults(box)); }
+function drawResults(box){
+  const q = fold(S.q.trim()), t = S.today;
+  const toggle = `<button data-past-toggle>${S.pastInSearch ? 'Geçmiş günleri çıkar' : 'Geçmiş günlerde de ara'}</button>`;
+  S.hits = null;
+  if(q.length < 2){ box.innerHTML = `<p class="hint" data-ak="ipucu${+S.pastInSearch}">Yemeğin adını yaz, günlerini gör. ${toggle}</p>`; return; }
+  const groups = new Map();
+  for(const k of S.data.keys){
+    if(!S.pastInSearch && k < t) continue;
+    const day = S.data.days[k];
+    for(const m of S.data.meals){
+      const meal = day[m.key]; if(!meal) continue;
+      meal.groups.forEach(gr => gr.items.forEach(it => {
+        const f = fold(it.name);
+        if(!f.includes(q)) return;
+        if(!groups.has(f)) groups.set(f, {name: it.name, where: new Set(), dates: []});
+        const g = groups.get(f);
+        g.where.add(meal.groups.length > 1 && gr.label !== 'Menü' ? `${meal.label} · ${gr.label}` : meal.label);
+        if(!g.dates.includes(k)) g.dates.push(k);
+      }));
+    }
+  }
+  S.hits = groups.size;
+  if(!groups.size){ box.innerHTML = `<p class="hint" data-ak="yok${+S.pastInSearch}">“${esc(S.q.trim())}” ${S.pastInSearch ? 'menülerde' : 'önümüzdeki günlerde'} yok. ${S.pastInSearch ? '' : toggle}</p>`; return; }
+  const next = g => g.dates.find(d => d >= t) || 'z' + g.dates[g.dates.length-1];
+  const list = [...groups.values()].sort((a,b) => next(a) < next(b) ? -1 : 1).slice(0, 60);
+  const hl = name => { const f = fold(name), i = f.indexOf(q); return i < 0 ? esc(name) : esc(name.slice(0,i)) + '<mark>' + esc(name.slice(i, i+q.length)) + '</mark>' + esc(name.slice(i+q.length)); };
+  const total = list.reduce((n,g) => n + g.dates.length, 0);
+  box.innerHTML = `<p class="hint" data-ak="ozet${list.length}-${total}">${list.length} yemek, ${total} gün. ${toggle}</p><div class="groups">${list.map(g => `<div class="sg" data-ak="${esc(g.name)}"><h3>${hl(g.name)}</h3><div class="meta">${esc([...g.where].join(', '))} · ${g.dates.length} kez</div><div class="dchips">${g.dates.map(d => `<button class="dchip num${d<t?' past':''}" data-ak="${esc(g.name)}${d}" data-k="${d}">${fmt(d,{day:'numeric',month:'short'})} ${fmt(d,{weekday:'short'})}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+
+/* ---------- Ayarlar ---------- */
+function renderSettings(){
+  const v = $('v-ayar');
+  const segBtns = (attr, opts, cur) => opts.map(([k,l]) => `<button ${attr}="${k}" aria-pressed="${cur===k}">${l}</button>`).join('');
+  const theme = segBtns('data-theme-set', [['system','Sistem'],['light','Açık'],['dark','Koyu']], S.theme);
+  const size = segBtns('data-size-set', [['normal','Normal'],['big','Büyük']], S.big ? 'big' : 'normal');
+  const sec = (title, body) => `<div><p class="sec-t">${title}</p><div class="list">${body}</div></div>`;
+  const sw = (id, label, on, note = '', ip = note) => `<label class="row" for="${id}"${ip ? ` data-ip="${ip}"` : ''}><span class="rl">${label}${note ? `<small>${note}</small>` : ''}</span><span class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></span></label>`;
+
+  let alg = `<details class="fold"><summary data-ip="Yemeğe dokununca görünecek alerjenler">Alerjen bilgisi${S.algOff.size?` · ${S.algOff.size} kapalı`:''}</summary><div class="list"><button class="row allalg" id="algAll"><span>${S.algOff.size < 14 ? 'Hepsini kapat' : 'Hepsini aç'}</span></button>`;
+  for(let i = 1; i <= 14; i++) alg += `<label class="row" for="alg${i}"><span class="rl">${esc(ALG[i])}</span><span class="sw"><input type="checkbox" id="alg${i}" data-alg="${i}" ${S.algOff.has(i)?'':'checked'}><span></span></span></label>`;
+  alg += `</div><p class="fine">Yemeğe dokununca görünecek alerjenler.</p></details>`;
+
+  const colors = (m, label) => `<div class="row frow"><span class="rl">${label}</span><span class="sws" role="radiogroup" aria-label="${label} rengi">${FAV_COLORS.map(([id, ad, x]) => `<button role="radio" data-fc="${m}" data-renk="${id}" aria-checked="${S.favColor[m] === id}" aria-label="${ad}" data-ip="${ad}"${x ? '' : ' class="yok"'}><i${x ? ` style="--x:${x}"` : ''}></i></button>`).join('')}</span></div>`;
+
+  const app = (!isStandalone() && isMobile() ? `<button class="row" id="showInstall"><span class="rl">Telefona kur<small>Ana ekrandan açılır</small></span><span class="chev">›</span></button>` : '')
+    + (isAndroid() && !APK ? `<a class="row" data-apk href="${APK_URL}"><span class="rl">Android uygulaması<small>APK dosyası iner</small></span><span class="chev">↓</span></a>` : '')
+    + `<button class="row" id="shareApp" data-ip="Uygulamanın linkini paylaşır"><span class="rl">Arkadaşına gönder<small>Uygulamanın linkini paylaşır</small></span><span class="chev">›</span></button>`;
+
+  v.innerHTML = `<div class="mclose"><b>Ayarlar</b><button id="setClose">Kapat</button></div>`
+    + sec('Görünüm',
+        `<div class="row"><span class="rl">Tema</span><div class="seg inl" role="group" aria-label="Tema">${theme}</div></div>`
+      + `<div class="row"><span class="rl">Yazı boyutu</span><div class="seg inl two" role="group" aria-label="Yazı boyutu">${size}</div></div>`)
+    + sec('Menü', sw('nextSw', 'Saati geçince sonraki öğünü göster', S.nextMeal, '', 'Kahvaltı bitince akşam, akşam bitince yarın açılır') + sw('kcalSw', 'Kalori ve makroları göster', S.kcal, 'Makrolar kaloriden tahmin edilir') + alg)
+    + sec('Favoriler', colors('kahvalti', 'Kahvaltı favorisi') + colors('aksam', 'Akşam favorisi') + `<details class="fold" id="favFold"><summary>${favTitle()}</summary><div class="list">${favRows()}</div></details>`)
+    + sec('Arama', sw('pastSw', 'Geçmiş günlerde de ara', S.pastInSearch, 'Kapalıyken yalnız bugün ve sonrası çıkar'))
+    + sec('Uygulama', app)
+    + `<div><p class="sec-t">Hakkında</p><div class="list">`
+      + `<div class="row"><span class="rl">Sürüm</span><span class="rv ver">${esc(versionLabel())}<button id="updBtn" data-ip="Güncellemeyi denetle" aria-label="Güncellemeleri denetle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></span></div>`
+      + `<a class="row" id="ghLink" data-ip="Bilgi ve kurulum rehberi" href="${GITHUB}" target="_blank" rel="noopener"><span class="rl">GitHub sayfası<small>Bilgi ve kurulum rehberi</small></span><span class="chev">↗</span></a>`
+    + `</div></div>`;
+}
+const favTitle = () => 'Favori yemeklerin' + (S.fav.size ? ` · ${S.fav.size}` : '');
+const favRows = () => [...S.fav.values()].sort((a, b) => a.localeCompare(b, 'tr')).map(n => `<div class="row" data-ak="${esc(n)}"><span class="rl">${esc(n)}</span><button class="favdel" data-ip="Favorilerden çıkar" data-favdel="${esc(n)}" aria-label="${esc(n)} favorilerden çıkar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button></div>`).join('') || '<div class="row" data-ak=""><span class="rl"><small>Henüz yok. Yemeğe dokunup kalbe bas.</small></span></div>';
+// Listeden çıkarılan satır kapanarak gider
+function removeFav(b){
+  const row = b.closest('.row'), fold1 = $('favFold'); if(row.dataset.gidiyor) return;
+  row.dataset.gidiyor = 1; toggleFav(b.dataset.favdel, '/ayarlardan'); swapText(fold1.querySelector('summary'), favTitle(), 0, 0);
+  const end = () => { const l = fold1.querySelector('.list'); row.remove(); if(!S.fav.size && !l.children.length){ l.innerHTML = favRows(); anim(l.firstChild, [{height: '0px', minHeight: '0px', opacity: 0, offset: 0}]); } };
+  const a = anim(row, [{height: '0px', minHeight: '0px', paddingBlock: '0px', opacity: 0, offset: 1}], {duration: 240}); if(a) a.finished.then(end, end); else end();
+}
+// Tema / yazı boyutu düğmeleri: seçim yeni düğmeye kayar
+function pressSeg(b){
+  const old = b.parentNode.querySelector('[aria-pressed="true"]'), oldR = old && old.getBoundingClientRect();
+  if(old === b) return;
+  if(old) old.setAttribute('aria-pressed', 'false');
+  b.setAttribute('aria-pressed', 'true'); moveSel(b, oldR);
+}
+// Alerjen listesi kendi yüksekliğiyle açılıp kapanır
+function toggleFold(d){
+  const shut = d.querySelector('summary').offsetHeight + 'px', opening = !d.open || d.classList.contains('closing'), now = getComputedStyle(d).height;
+  stopAnims(d); d.classList.toggle('closing', !opening); d.open = true;
+  const a = anim(d, opening ? [{height: now, offset: 0}] : [{height: now}, {height: shut}], {duration: 300});
+  const end = () => { if(!opening){ d.open = false; d.classList.remove('closing'); } };
+  if(a) a.finished.then(end, () => {}); else end();
+}
+// Alerjen seçimi değişince: kapalı bilgiler atılır (açılınca yeniden yazılır), açık olan yumuşakça yenilenir
+function algChanged(){
+  store.set('algHidden', [...S.algOff]);
+  const b = $('algAll'); swapText(b.closest('details').querySelector('summary'), 'Alerjen bilgisi' + (S.algOff.size ? ` · ${S.algOff.size} kapalı` : ''), 0, 0);
+  swapText(b.firstChild, S.algOff.size < 14 ? 'Hepsini kapat' : 'Hepsini aç', 0, 0);
+  refreshDetails();
+}
+function refreshDetails(){
+  $('v-gun').querySelectorAll('.idet').forEach(d => {
+    if(!d.parentNode.classList.contains('open')){ d.remove(); return; }
+    d.firstChild.innerHTML = detailHTML(d.parentNode.querySelector('.chip')); anim(d.firstChild, [{opacity: 0, offset: 0}]);
+  });
+}
+function shareApp(){
+  const text = 'Yurt menüsü: bugünün kahvaltısı ve akşam yemeği';
+  const copy = () => navigator.clipboard ? navigator.clipboard.writeText(SITE).then(() => toast('Link kopyalandı'), () => toast(SITE)) : toast(SITE);
+  if(APK) APK.shareText(text + '\n' + SITE);
+  else if(navigator.share) navigator.share({title: 'Yurt Menüsü', text, url: SITE}).catch(err => { if(err && err.name !== 'AbortError') copy(); });
+  else copy();
+}
+
+// Geniş ekranda takvim hep sağda, ayarlar ortada açılan pencere; "ay" ve "ayar" sekmesi ayrıca yok.
+function render(){
+  const wide = WIDE.matches;
+  if(wide && S.tab === 'ay') S.tab = 'gun';
+  if(wide && S.tab === 'ayar'){ S.tab = 'gun'; S.setOpen = true; }
+  if(!wide) S.setOpen = false;
+  renderHeader();
+  $('v-gun').hidden = S.tab !== 'gun';
+  $('v-ara').hidden = S.tab !== 'ara';
+  $('v-ay').hidden = !wide && S.tab !== 'ay';
+  if(wide) showSettings(); else { stopAnims($('v-ayar')); $('v-ayar').hidden = S.tab !== 'ayar'; $('v-ayar')._show = !$('v-ayar').hidden; shown($('modalBg'), false, {opacity: 0}); }
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+  if(S.tab === 'gun'){ renderDay(); fitEnd(); } else if(S.tab === 'ay') renderMonth(); else if(S.tab === 'ara') renderSearchView(); else renderSettings();
+  if(wide){ renderMonth(); renderWeekDinners(); if(S.setOpen) renderSettings(); } else $('v-hafta').hidden = true;
+}
+const showSettings = () => { shown($('v-ayar'), S.setOpen, {opacity: 0, transform: 'translate(-50%,-47%) scale(.97)'}); shown($('modalBg'), S.setOpen, {opacity: 0}); };
+function closeSettings(){
+  if(!S.setOpen) return;
+  S.setOpen = false; showSettings();
+  settleNextMeal();
+}
+
+/* ---------- paylaşım görseli ---------- */
+// Uygulamanın görünümü: üstte siluet, altında öğünler yan yana (tek öğün seçilirse tek sütun). Renkler o anki temadan.
+const FF = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function wrapLines(ctx, text, maxW){
+  const words = text.split(' '), lines = [];
+  let cur = '';
+  for(const w of words){
+    const test = cur ? cur + ' ' + w : w;
+    if(ctx.measureText(test).width <= maxW || !cur) cur = test; else { lines.push(cur); cur = w; }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+// Satır içi SVG'yi tuvale çizilebilir resme çevirir (tema değişkenleri o anki renklerle değişir)
+function svgImage(markup, w, h, color){
+  const src = markup.replace(/<svg[^>]*?viewBox="([^"]+)"[^>]*>/, (m, vb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}" fill="${color}">`)
+    .replace(/class="sc-day"/g, `opacity="${cssVar('--day')}"`).replace(/class="sc-night"/g, `opacity="${cssVar('--night')}"`)
+    .replace(/var\((--[\w-]+)\)/g, (m, n) => cssVar(n)).replace(/currentColor/g, color);
+  return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); });
+}
+const SCALE = 3; // ölçüler aşağıda küçük birimle yazılır, görsel 3 katı çizilir
+async function buildShareImage(k, keys){
+  const day = S.data.days[k], two = keys.length > 1, W = two ? 480 : 340, P = 16, GAP = 14, colW = two ? (W - 2*P - GAP) / 2 : W - 2*P, SKY = 92;
+  const col = {bg: cssVar('--bg'), fg: cssVar('--fg'), muted: cssVar('--muted')};
+  const ink = {kahvalti: 'bf', aksam: 'dn'}, tone = (m, x) => cssVar(`--${ink[m] || 'dn'}-${x}`);
+  const [sky, ...icons] = await Promise.all([svgImage(document.querySelector('.sky > svg').outerHTML, 780*SCALE*.42, 220*SCALE*.42, 'black'), ...keys.map(m => svgImage(MEAL_ICON[m], 30*SCALE, 30*SCALE, tone(m, 'sign')))]);
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  const font = (w, px) => { ctx.font = `${w} ${px}px ${FF}`; };
+  const text = (t, x, y, w, px, color, align = 'left') => { font(w, px); ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(t, x, y); };
+  const LH = 18.5, PADY = 7.5;
+  // Bir sütun: başlık, yemekler, salatbar. draw=false iken yalnız yüksekliği ölçer
+  const column = (m, x, y0, draw, icon) => {
+    const meal = day[m], bg = tone(m, 'bg'); let y = y0;
+    if(draw){
+      if(icon) ctx.drawImage(icon, x, y, 30, 30);
+      text(meal.label, x + 38, y + 13, 700, 16.5, col.fg);
+      text([mealHours(m, k), S.kcal && meal.groups[0].total != null ? kfmt(meal.groups[0].total) + ' kcal' : ''].filter(Boolean).join(' · '), x + 38, y + 28, 400, 12, col.muted);
+    }
+    y += 40;
+    meal.groups.forEach((g, gi) => {
+      if(gi){ if(draw) text(g.label, x, y + 21, 700, 13.5, tone(m, 'fg')); y += 30; }
+      font(500, 14);
+      const rows = g.items.map(it => wrapLines(ctx, it.name, colW - 24)), hs = rows.map(l => l.length * LH + 2*PADY);
+      if(draw){
+        const all = hs.reduce((a, b) => a + b, 0) + (rows.length - 1) * 1.5;
+        ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, colW, all, 11) : ctx.rect(x, y, colW, all); ctx.clip();
+      }
+      rows.forEach((lines, i) => {
+        if(draw){ ctx.fillStyle = bg; ctx.fillRect(x, y, colW, hs[i]); lines.forEach((ln, li) => text(ln, x + 12, y + PADY + 13.8 + li*LH, 500, 14, col.fg)); }
+        y += hs[i] + (i < rows.length - 1 ? 1.5 : 0);
+      });
+      if(draw) ctx.restore();
+    });
+    return y;
+  };
+  const top = SKY + 10, H = Math.ceil(Math.max(...keys.map(m => column(m, 0, top, false))) + 34);
+  c.width = W * SCALE; c.height = H * SCALE; ctx.scale(SCALE, SCALE);
+  ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createLinearGradient(0, 0, 0, SKY); g.addColorStop(0, cssVar('--sky')); g.addColorStop(.52, cssVar('--sky2')); g.addColorStop(1, col.bg);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, SKY);
+  if(sky){
+    // siluet: solu ve altı yumuşakça kaybolur
+    const sw = 780*.42, sh = 220*.42, o = document.createElement('canvas'), q = o.getContext('2d'); o.width = sw*SCALE; o.height = sh*SCALE; q.scale(SCALE, SCALE);
+    q.drawImage(sky, 0, 0, sw, sh); q.globalCompositeOperation = 'destination-in';
+    const from = Math.max(0, (150 - (W - sw)) / sw), gx = q.createLinearGradient(0, 0, sw, 0); gx.addColorStop(from, 'transparent'); gx.addColorStop(Math.min(1, from + .2), '#000'); q.fillStyle = gx; q.fillRect(0, 0, sw, sh);
+    const gy = q.createLinearGradient(0, 0, 0, sh); gy.addColorStop(.72, '#000'); gy.addColorStop(.99, 'transparent'); q.fillStyle = gy; q.fillRect(0, 0, sw, sh);
+    ctx.drawImage(o, W - sw, SKY - sh, sw, sh);
+  }
+  text(fmt(k, {day:'numeric', month:'long'}), P, 42, 700, 28, col.fg);
+  text(cap(fmt(k, {weekday:'long'})), P, 62, 500, 15, col.fg);
+  keys.forEach((m, i) => column(m, P + i * (colW + GAP), top, true, icons[i]));
+  text('yurtmenu.github.io', W / 2, H - 13, 500, 11.5, col.muted, 'center');
+  return c.toDataURL('image/png');
+}
+function dataUrlToBlob(url){
+  const [head, b64] = url.split(','), bin = atob(b64), arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: head.match(/:(.*?);/)[1]});
+}
+/* ---------- paylaşma penceresi ---------- */
+// Öğün seçilince önizleme değişir; gönderilecek görsel önizlemenin kendisidir.
+let share = null; // {k, keys, url, file, name}
+const canShareFile = f => !!(navigator.canShare && navigator.canShare({files: [f]}));
+function shareDay(){
+  const k = S.sel, day = S.data.days[k], has = S.data.meals.filter(m => day[m.key]).map(m => m.key), s = $('sheet');
+  const opts = has.length > 1 ? [...has.map(m => [m, m === 'aksam' ? 'Akşam' : day[m].label]), [has.join(','), 'İkisi']] : [];
+  s.innerHTML = `<div class="spanel" role="dialog" aria-modal="true" aria-label="Menüyü paylaş"><div class="sph"><b>Menüyü paylaş</b><button id="sheetClose" aria-label="Kapat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 3 10 10M13 3 3 13"/></svg></button></div><div class="spv" id="spv"></div>${opts.length ? `<div class="seg" role="group" aria-label="Paylaşılacak öğün">${opts.map(([v, l]) => `<button data-share="${v}" aria-pressed="${v === has.join(',')}">${esc(l)}</button>`).join('')}</div>` : ''}<div id="sact"></div></div>`;
+  drawPreview(k, has); openSheet();
+}
+async function drawPreview(k, keys){
+  const mine = share = {k, keys, name: `yurt-menu-${k}${keys.length === 1 ? '-' + keys[0] : ''}.png`};
+  const url = await buildShareImage(k, keys);
+  if(share !== mine) return; // bu arada başka öğün seçildi
+  mine.url = url; mine.file = new File([dataUrlToBlob(url)], mine.name, {type: 'image/png'});
+  const box = $('spv'), old = box.querySelector('img:not([data-gidiyor])'), im = new Image();
+  im.alt = `${fmt(k, {day:'numeric', month:'long'})} menüsü`; im.src = url; box.append(im);
+  anim(im, [{opacity: 0, transform: 'scale(.95)', offset: 0}], {duration: 260});
+  if(old){ old.dataset.gidiyor = 1; const a = anim(old, [{opacity: 0, offset: 1}], {duration: 180}); if(a) a.finished.then(() => old.remove(), () => old.remove()); else old.remove(); }
+  shareAction(APK || canShareFile(mine.file));
+}
+// Paylaşım desteklenmiyorsa (bilgisayar, bazı uygulama içi tarayıcılar) aynı yerde İndir düğmesi durur
+function shareAction(can){
+  const box = $('sact'), was = box.dataset.tur, now = can ? 'paylas' : 'indir'; box.dataset.tur = now;
+  if(was !== now) box.innerHTML = can ? '<button class="sgo" id="shareGo" style="width:100%">Paylaş</button>' : `<a class="sgo" id="shareSave">İndir</a>${isMobile() ? '<p class="hint" style="margin-top:10px">İnmezse görsele basılı tut.</p>' : ''}`;
+  if(was && was !== now) anim(box, [{opacity: 0, offset: 0}]);
+  if(!can){ const a = $('shareSave'); a.href = share.url; a.download = share.name; }
+}
+function shareNow(){
+  const x = share; if(!x || !x.url) return;
+  say('paylas/' + x.keys.join('+'));
+  if(APK){ closeSheet(); APK.shareImage(x.url.slice(x.url.indexOf(',') + 1), x.name); return; }
+  navigator.share({files: [x.file]}).then(closeSheet, err => { if(err && err.name !== 'AbortError' && share === x) shareAction(false); });
+}
+function openSheet(){
+  const s = $('sheet'); s.hidden = false; stopAnims(s);
+  anim(s, [{opacity: 0, offset: 0}], {duration: 200});
+  anim(s.firstChild, [WIDE.matches ? {transform: 'scale(.96)', offset: 0} : {transform: 'translateY(100%)', offset: 0}], {duration: 360, easing: 'cubic-bezier(.32,.72,0,1)'});
+}
+function closeSheet(){
+  const s = $('sheet'); if(s.hidden) return;
+  share = null; stopAnims(s);
+  if(!WIDE.matches) anim(s.firstChild, [{transform: 'translateY(100%)', offset: 1}], {duration: 240, easing: 'ease-in', fill: 'forwards'});
+  const a = anim(s, [{opacity: 0, offset: 1}], {duration: 240, easing: 'ease-in'});
+  if(!a){ s.hidden = true; return; }
+  a.finished.then(() => { s.hidden = true; }, () => {});
+}
+
+/* ---------- kurulum kartı ---------- */
+const UA = navigator.userAgent;
+const isIOS = () => /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/.test(UA);
+const isMobile = () => isIOS() || isAndroid();
+const isStandalone = () => !!APK || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isInApp = () => /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Twitter|TikTok|musical_ly|Snapchat|LinkedInApp|Telegram|GSA\/|; wv\)/.test(UA);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if(!$('install').hidden) renderInstall(); });
+addEventListener('appinstalled', () => { say('kurulum/kuruldu'); store.set('installSeen', true); hideAnimated($('install')); });
+
+const SHARE_ICON = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Paylaş simgesi"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6"/><path d="M6.5 9H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 18h10a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 15 9h-1.5"/></svg>`;
+function renderInstall(){
+  const box = $('install');
+  let steps = '', action = '';
+  if(isInApp()){
+    if(isAndroid()){
+      const intent = `intent://${location.host}${location.pathname}#Intent;scheme=https;end`;
+      steps = `<ol><li>Telefona kurmak için önce sayfayı tarayıcıda aç.</li></ol>`;
+      action = `<a class="go" href="${esc(intent)}">Tarayıcıda aç</a>`;
+    } else {
+      steps = `<ol><li>Sağ üstteki <b>⋯</b> ya da paylaş menüsüne bas.</li><li><b>Tarayıcıda aç</b>'ı seç.</li><li>Açılan sayfada bu kart kurulumu gösterecek.</li></ol>`;
+    }
+  } else if(isIOS()){
+    steps = `<ol><li>Tarayıcıdaki ${SHARE_ICON} <b>Paylaş</b> düğmesine bas.</li><li><b>Ana Ekrana Ekle</b>'yi seç.</li></ol>`;
+  } else if(installEvt){
+    steps = `<ol><li>Tek dokunuşla ana ekrana eklenir, internetsiz de açılır.</li></ol>`;
+    action = `<button class="go" id="doInstall">Yükle</button>`;
+  } else {
+    steps = `<ol><li>Tarayıcının <b>⋮</b> menüsünü aç.</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç.</li></ol>`;
+  }
+  const wasHidden = box.hidden;
+  if(wasHidden) say('kurulum/oneri/' + (isInApp() ? 'uygulama-ici' : isIOS() ? 'ios' : installEvt ? 'android' : 'android-menu'));
+  box.innerHTML = `<div class="inst"><div class="inst-h"><img src="icons/icon-180.png" alt=""><div><b>Yurt Menü'yü telefonuna ekle</b><span>Ana ekrandan bir uygulama gibi açılır.</span></div></div>${steps}<div class="inst-a"><button class="later" id="installLater">Şimdilik geç</button>${isAndroid() && !isInApp() ? `<a class="later" data-apk href="${APK_URL}">APK indir</a>` : ''}${action}</div></div>`;
+  box.hidden = false;
+  if(wasHidden) rise(box); else anim(box.firstChild, [{opacity: 0, offset: 0}]);
+}
+function maybeShowInstall(force){
+  if(isStandalone() || !isMobile()) return;
+  if(!force && store.get('installSeen')) return;
+  renderInstall();
+}
+
+/* ---------- güncelleme ---------- */
+// Bildirim yok: yeni sürüm arka planda iner, uygulama arka plana alınınca (ya da açılışın ilk anında,
+// kullanıcı henüz dokunmadıysa) devreye girer. Ayarlardaki yenile tuşu hemen denetler ve kurar.
+let waitingWorker = null, applying = false, touched = false, swReg = null;
+const OPENED = performance.now();
+addEventListener('pointerdown', () => { touched = true; }, {capture: true, passive: true});
+function applyUpdate(how){
+  if(applying || !waitingWorker) return;
+  applying = true; say('guncelleme/' + how);
+  waitingWorker.postMessage('SKIP_WAITING');
+}
+function gotUpdate(w){
+  waitingWorker = w;
+  if(document.visibilityState === 'hidden' || (!touched && performance.now() - OPENED < 5000)) applyUpdate('sessiz');
+}
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    swReg = reg;
+    // Yeni sürüm olayı kaçmış olabilir (tarayıcı sayfa dinlemeye başlamadan indirdiyse, ya da sayfa arka plandayken):
+    // bu yüzden olaya güvenmek yerine her fırsatta bekleyen / kurulan sürüme bak.
+    const tracked = new WeakSet();
+    const check = () => {
+      if(!navigator.serviceWorker.controller) return;
+      if(reg.waiting) gotUpdate(reg.waiting);
+      const w = reg.installing;
+      if(w && !tracked.has(w)){
+        tracked.add(w);
+        w.addEventListener('statechange', () => { if(w.state === 'installed') gotUpdate(w); });
+      }
+    };
+    check();
+    reg.addEventListener('updatefound', check);
+    const recheck = () => { check(); reg.update().then(check, () => {}); };
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible') recheck();
+      else if(waitingWorker) applyUpdate('sessiz'); // kullanıcı uygulamadan çıktı: dönünce yeni sürüm açık olsun
+    });
+    window.addEventListener('pageshow', e => { if(e.persisted) recheck(); });
+  }).catch(() => {});
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(reloading || !applying) return; reloading = true; location.reload(); });
+}
+// Ayarlardaki yenile tuşu: sunucuda yeni sürüm var mı bak, varsa hemen kur ve yeniden aç.
+let checking = false;
+function manualUpdate(btn){
+  if(checking || applying) return;
+  say('guncelleme/denetle');
+  if(!swReg){ location.reload(); return; }
+  checking = true; btn.classList.add('spin');
+  const done = msg => { checking = false; btn.classList.remove('spin'); if(msg) toast(msg); };
+  const timer = setTimeout(() => done('Denetlenemedi, biraz sonra tekrar dene'), 20000);
+  swReg.update().then(() => {
+    const w = swReg.waiting || swReg.installing;
+    if(!w){ clearTimeout(timer); done('En son sürümü kullanıyorsun'); return; }
+    const go = () => { clearTimeout(timer); waitingWorker = w; toast('Güncelleniyor…'); applyUpdate('elle'); };
+    if(w.state === 'installed') go();
+    else w.addEventListener('statechange', () => { if(w.state === 'installed') go(); else if(w.state === 'redundant'){ clearTimeout(timer); done('Güncellenemedi, biraz sonra tekrar dene'); } });
+  }, () => { clearTimeout(timer); done('İnternet yok, denetlenemedi'); });
+}
+
+/* ---------- etkileşim ---------- */
+let toastT;
+function toast(msg){ const el = $('toast'); el.textContent = msg; if(el.hidden){ el.hidden = false; rise(el, 'translateX(-50%)'); } else { stopAnims(el); anim(el, [{opacity: 0, offset: 0}]); } clearTimeout(toastT); toastT = setTimeout(() => hideAnimated(el, 'translateX(-50%)'), 2800); }
+// Gün değişimi: menü yönüne göre kayarak gelir; yeni gün şeritte görünüyorsa seçim dairesi ona kayar, görünmüyorsa şerit o güne kayar.
+function changeDay(k){
+  const prev = S.sel; if(!k || k === prev) return;
+  const dir = k > prev ? 1 : -1, wk = $('week'), v = $('v-gun');
+  const oldDn = wk.querySelector('.day.sel'), oldR = oldDn && oldDn.getBoundingClientRect();
+  const oldCs = oldDn && getComputedStyle(oldDn), oldBg = oldCs && oldCs.backgroundColor, oldFg = oldCs && oldCs.color;
+  const wasVis = dayVisible(k);
+  S.sel = k; S.month = k.slice(0,7);
+  weekReveal = 'smooth'; render(); weekReveal = 'instant';
+  stopAnims(v); v.style.transform = '';
+  scrollForDay(true);
+  anim(v, [{opacity: 0, transform: `translateX(${dir * 48}px)`}, {opacity: 1, transform: 'none'}], {duration: 260});
+  if(REDUCED.matches) return;
+  if(oldR && wasVis) moveWeekSel(prev, oldR, oldBg, oldFg);
+}
+function moveWeekSel(prevKey, oldR, oldBg, oldFg){
+  const wk = $('week'), tr = $('wtrack'), day = tr && tr.querySelector('.day.sel'), dn = day; if(!dn) return;
+  const wr = tr.getBoundingClientRect(), r = dn.getBoundingClientRect(), cs = getComputedStyle(dn), bg = cs.backgroundColor, fg = cs.color;
+  if(Math.abs(oldR.left - r.left) > wr.width) return; // eski gün çok uzaktaysa daire uçmasın
+  day.classList.remove('sel'); const fgBefore = getComputedStyle(dn).color; day.classList.add('sel');
+  const g = document.createElement('i'); g.className = 'wghost';
+  Object.assign(g.style, {left: r.left - wr.left + tr.scrollLeft + 'px', top: r.top - wr.top + 'px', width: r.width + 'px', height: r.height + 'px', background: bg});
+  tr.prepend(g); wk.classList.add('ghosting');
+  const o = {duration: 280};
+  const a = anim(g, [{transform: `translateX(${oldR.left - r.left}px)`, background: oldBg}, {transform: 'none', background: bg}], o);
+  // Rakamın rengi daireyle birlikte değişsin: yeni gün daire varınca koyulaşır, eski gün daire ayrılınca açılır.
+  anim(dn, [{color: fgBefore}, {color: fgBefore, offset: .5}, {color: fg}], o);
+  const old = wk.querySelector(`.day[data-k="${prevKey}"]`);
+  if(old){ const c = getComputedStyle(old).color; anim(old, [{color: oldFg}, {color: oldFg, offset: .4}, {color: c}], o); }
+  const done = () => { if(g.isConnected){ g.remove(); wk.classList.remove('ghosting'); } };
+  if(a) a.finished.then(done, done); else done();
+}
+// "Sonraki öğünü göster" açıkken: bugünün kahvaltısı bittiyse akşam yemeğine inilir,
+// akşam yemeği de bittiyse yarının (kahvaltısı) açılır. Başka günler en üstten başlar.
+const breakfastOver = () => new Date().getHours() >= breakfastEnd(S.today);
+function autoDay(){
+  const t = S.today, tm = addDays(t, 1);
+  if(S.nextMeal && S.data.days[t] && S.data.days[tm] && new Date().getHours() >= DINNER_END) return tm;
+  return nearestKey(t);
+}
+// Saati takip eden görünümü (ilk açılış, gece yarısı, ayar değişince) şimdiki öğüne getirir.
+function followNow(){
+  S.follow = true;
+  const k = autoDay();
+  if(k === S.sel) return false;
+  if(S.tab === 'gun' && S.data.days[S.sel]) changeDay(k);
+  else { S.sel = k; S.month = k.slice(0,7); render(); }
+  return true;
+}
+// Ayar değiştiyse Ayarlar kapanınca uygulanır (açıkken arkadaki sayfa kaymasın)
+let nextMealDirty = false;
+function settleNextMeal(){
+  if(!nextMealDirty || S.tab !== 'gun' || S.setOpen) return;
+  nextMealDirty = false;
+  if(S.follow || S.sel === S.today){ if(!followNow()) scrollForDay(true); }
+}
+let autoDinner = false; // son kararda akşam kartına inilmiş miydi
+function scrollForDay(smooth){
+  if(S.tab !== 'gun') return;
+  const card = $('v-gun').querySelector('.meal[data-meal="aksam"]');
+  autoDinner = S.nextMeal && S.sel === S.today && breakfastOver();
+  if(WIDE.matches){ window.scrollTo({top: 0}); return; } // geniş ekranda her şey zaten görünüyor
+  const top = autoDinner && card ? card.getBoundingClientRect().top + scrollY - $('week').offsetHeight - 10 : 0;
+  window.scrollTo({top: Math.max(0, top), behavior: smooth && !REDUCED.matches ? 'smooth' : 'instant'});
+}
+function switchTab(t){
+  const changed = S.tab !== t;
+  S.tab = t; if(t === 'ay') S.month = S.sel.slice(0,7);
+  stopAnims($('v-gun')); $('v-gun').style.transform = '';
+  render();
+  if(changed) anim($('v-'+t), [{opacity: 0, transform: 'translateY(6px)'}, {opacity: 1, transform: 'none'}], {duration: 200});
+}
+function go(k){
+  const t = nearestKey(k);
+  S.follow = false;
+  if(WIDE.matches && S.q){ S.q = ''; $('hq').value = ''; } // aramadan bir güne geçince menü geri gelir
+  if(S.tab === 'gun'){ changeDay(t); scrollForDay(true); }
+  else { S.sel = t; S.month = t.slice(0,7); switchTab('gun'); scrollForDay(); }
+}
+function neighbor(dir){ const ks = S.data.keys; return ks[ks.indexOf(S.sel) + dir]; }
+function step(n){
+  const ks = S.data.keys, i = ks.indexOf(S.sel), j = Math.max(0, Math.min(ks.length-1, i + n));
+  if(j !== i){ S.follow = false; changeDay(ks[j]); }
+}
+// Dokunulan yemeğin satırı büyür, açık olan başka yemek aynı anda kapanır. Hareket CSS'te (.item.open);
+// yarıda tekrar dokunulursa kaldığı yerden geri döner.
+function toggleItem(b){
+  const li = b.parentNode, v = $('v-gun'), open = !li.classList.contains('open'), prev = v.querySelector('.item.open');
+  const set = (el, on) => { el.classList.toggle('open', on); el.querySelector('.chip').setAttribute('aria-expanded', on); };
+  if(open && !li.querySelector('.fv')) b.insertAdjacentHTML('afterend', `<button class="fv" data-fav="${esc(b.dataset.name)}" aria-pressed="${isFav(b.dataset.name)}" data-ip aria-label="${esc(b.dataset.name)} favorim">${HEART}</button>`);
+  if(open && !li.querySelector('.idet')){
+    const d = document.createElement('div'); d.className = 'idet'; d.innerHTML = `<div>${detailHTML(b)}</div>`;
+    li.append(d); d.offsetHeight; // kapalı hâli çizilsin ki açılış hareketi görünsün
+  }
+  // Açılınca alt çubuğun arkasında kalacaksa sayfa o kadar kayar (üstte kapanan yemeğin boşalttığı yer düşülür)
+  let over = 0;
+  if(open && !WIDE.matches){
+    const freed = prev && prev.compareDocumentPosition(li) & Node.DOCUMENT_POSITION_FOLLOWING ? prev.querySelector('.idet').offsetHeight + 8 : 0;
+    over = b.getBoundingClientRect().bottom + li.querySelector('.idet > div').scrollHeight + 12 - freed - document.querySelector('.tabs').getBoundingClientRect().top;
+  }
+  if(prev) set(prev, false);
+  if(!open) return;
+  set(li, true);
+  if(over > 0) window.scrollBy({top: over, behavior: REDUCED.matches ? 'instant' : 'smooth'});
+  store.set('yemekAcildi', true); const hint = v.querySelector('.taphint');
+  if(hint){ const a = anim(hint, [{opacity: 0, offset: 1}], {duration: 200}); if(a) a.finished.then(() => hint.remove(), () => {}); else hint.remove(); }
+}
+document.addEventListener('click', e => {
+  if(e.target.closest('#installLater')){ say('kurulum/sonra'); store.set('installSeen', true); hideAnimated($('install')); return; }
+  if(e.target.closest('[data-apk]')){ say('kurulum/apk'); store.set('installSeen', true); hideAnimated($('install')); return; }
+  if(e.target.closest('#doInstall') && installEvt){ say('kurulum/yukle'); installEvt.prompt(); installEvt.userChoice.then(c => say(c && c.outcome === 'accepted' ? 'kurulum/kabul' : 'kurulum/ret'), () => {}).finally(() => { installEvt = null; store.set('installSeen', true); hideAnimated($('install')); }); return; }
+  if(e.target.closest('#install .go')){ say('kurulum/tarayicida-ac'); store.set('installSeen', true); return; }
+  if(e.target.closest('#tanitKapat')){ say('tanitim/favori/kapat'); closeIntro(); return; }
+  const ub = e.target.closest('#updBtn');
+  if(ub){ manualUpdate(ub); return; }
+  if(!S.data) return;
+  const tab = e.target.closest('.tab');
+  if(tab){ say('bolum/' + tab.dataset.tab); const same = S.tab === tab.dataset.tab; switchTab(tab.dataset.tab); if(S.tab === 'gun'){ scrollForDay(same); settleNextMeal(); } else window.scrollTo({top: 0, behavior: same && !REDUCED.matches ? 'smooth' : 'instant'}); return; }
+  const wk = e.target.closest('[data-wk]');
+  if(wk){ if(!wk.disabled) weekNudge(+wk.dataset.wk); return; }
+  const mo = e.target.closest('[data-mo]');
+  if(mo && !mo.disabled){ changeMonth(+mo.dataset.mo, 'ok'); return; }
+  const ds = e.target.closest('[data-step]');
+  if(ds && !ds.disabled){ const n = neighbor(+ds.dataset.step); if(n) go(n); return; }
+  if(e.target.closest('#setBtn')){
+    say('bolum/ayar');
+    S.setOpen = true; render();
+    return;
+  }
+  if(e.target.closest('#setClose')){ if(S.setOpen) closeSettings(); else { switchTab('gun'); scrollForDay(); settleNextMeal(); } return; }
+  if(e.target.id === 'modalBg'){ closeSettings(); return; }
+  const dk = e.target.closest('[data-k]');
+  // Telefonda takvimden gün seçince altındaki özet değişir; menüye "Günün menüsünü aç" ile geçilir
+  if(dk && !dk.disabled && S.tab === 'ay'){ S.follow = false; S.sel = dk.dataset.k; render(); return; }
+  if(dk && !dk.disabled){ if('hafta' in dk.dataset) say('hafta/gun'); go(dk.dataset.k); return; }
+  if(e.target.closest('[data-open]')){ go(S.sel); return; }
+  if(e.target.closest('#todayBtn')){ go(S.today); return; }
+  if(e.target.closest('#shareBtn')){ say('paylas/gun-dugmesi'); shareDay(); return; }
+  const sh = e.target.closest('[data-share]');
+  if(sh){ if(sh.getAttribute('aria-pressed') === 'true') return; pressSeg(sh); drawPreview(share.k, sh.dataset.share.split(',')); return; }
+  if(e.target.closest('#shareGo')){ shareNow(); return; }
+  if(e.target.closest('#shareSave')){ say('paylas/' + share.keys.join('+')); return; }
+  if(e.target.closest('#showInstall')){ say('kurulum/ayarlardan'); maybeShowInstall(true); return; }
+  if(e.target.closest('#sheetClose') || e.target.id === 'sheet'){ closeSheet(); return; }
+  const th = e.target.closest('[data-theme-set]');
+  if(th){ say('tema/' + {system:'sistem', light:'acik', dark:'koyu'}[th.dataset.themeSet]); S.theme = th.dataset.themeSet; store.set('theme', S.theme); fade(() => { applyTheme(); pressSeg(th); }); return; }
+  const sz = e.target.closest('[data-size-set]');
+  if(sz){ S.big = sz.dataset.sizeSet === 'big'; say('ayar/yazi/' + (S.big ? 'buyuk' : 'normal')); store.set('bigText', S.big); fade(() => { applyPrefs(); pressSeg(sz); if(WIDE.matches) fitWeek(); }); return; }
+  if(e.target.closest('#shareApp')){ say('paylas/uygulama'); shareApp(); return; }
+  if(e.target.closest('#ghLink')){ say('hakkinda/github'); return; }
+  if(e.target.closest('[data-past-toggle]')){ S.pastInSearch = !S.pastInSearch; say('ayar/gecmis-arama/' + (S.pastInSearch ? 'ac' : 'kapat')); store.set('pastInSearch', S.pastInSearch); renderHeader(); renderResults(); return; }
+  if(e.target.closest('#algAll')){
+    const off = S.algOff.size < 14; say('alerjen/hepsi/' + (off ? 'kapat' : 'ac'));
+    S.algOff = new Set(off ? Object.keys(ALG).map(Number) : []);
+    document.querySelectorAll('input[data-alg]').forEach(i => { i.checked = !off; }); algChanged(); return;
+  }
+  const fv = e.target.closest('.fv');
+  if(fv){ stopAnims(fv); const on = toggleFav(fv.dataset.fav); anim(fv.firstChild, [{transform: 'none'}, {transform: on ? 'scale(1.4)' : 'scale(.7)'}, {transform: 'none'}], {duration: 360}); return; }
+  const fd = e.target.closest('[data-favdel]');
+  if(fd){ removeFav(fd); return; }
+  const fc = e.target.closest('[data-fc]');
+  if(fc){
+    S.favColor[fc.dataset.fc] = fc.dataset.renk; store.set('favRenk', S.favColor); say(`favori/renk/${fc.dataset.fc}/${fc.dataset.renk}`);
+    fc.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b === fc)); applyPrefs(); paintFav(); return;
+  }
+  if(e.target.closest('a.gq')) return;
+  const fs = e.target.closest('details.fold > summary');
+  if(fs){ e.preventDefault(); toggleFold(fs.parentNode); return; }
+  // Açık kartın neresine dokunulursa dokunulsun kapanır (fotoğraf düğmesi hariç, yukarıda)
+  const ti = e.target.closest('[data-item]') || (e.target.closest('.item.open') || document.createElement('i')).querySelector('[data-item]');
+  if(ti) toggleItem(ti);
+});
+// Aranan kelime: yazma 1,5 sn durunca bir kez sayılır (her harfte değil)
+let searchT; const searched = new Set();
+function countSearch(){
+  clearTimeout(searchT);
+  searchT = setTimeout(() => {
+    const w = fold(S.q.trim()).replace(/\s+/g, ' ').slice(0, 40);
+    if(w.length < 3 || searched.has(w)) return;
+    searched.add(w);
+    say((S.hits === 0 ? 'arama-sonucsuz/' : 'arama/') + w);
+  }, 1500);
+}
+document.addEventListener('input', e => {
+  if(e.target.id === 'q' || e.target.id === 'hq') countSearch();
+  if(e.target.id === 'q'){ S.q = e.target.value; renderResults(); }
+  if(e.target.id === 'hq' && S.data){
+    // Üstteki kutu: yazınca sonuçlar menünün yerine gelir, boşalınca menü geri döner
+    S.q = e.target.value;
+    const want = S.q.trim() ? 'ara' : 'gun';
+    if(S.tab !== want){ S.tab = want; render(); anim($('v-' + want), [{opacity: 0, transform: 'translateY(8px)', offset: 0}]); } else if(want === 'ara') renderResults();
+  }
+});
+// Büyük ekranda (ör. 1920×1080) düzen orantılı büyür ki ekranın üst yarısında küçük kalmasın.
+// Büyütme ekran yüksekliğine göre (760 px: ayın en uzun günü de kaydırmadan sığar), en fazla 1,25 kat (daha fazlası iri duruyor).
+function fitWide(){
+  const z = WIDE.matches ? Math.max(1, Math.min(innerHeight / 760, innerWidth / 1180, 1.25)) : 1;
+  const n = Math.min(1500, Math.floor(innerWidth / z)), w = WIDE.matches ? n + 'px' : '', de = document.documentElement;
+  de.classList.toggle('roomy', WIDE.matches && n >= 1200);
+  de.style.setProperty('--w', w || '1240px');
+  de.style.setProperty('--z', z); // ayarlar penceresi büyütülmüş alanın içinde: boyu ekrana sığsın diye
+  document.querySelectorAll('.sky > .wrap, main > .wrap').forEach(el => { el.style.zoom = z === 1 ? '' : z; el.style.maxWidth = w; });
+  // içerik alanı ekranın kalanını doldurur ki haftalık şerit hep altta, aynı yerde dursun
+  de.style.setProperty('--mh', WIDE.matches ? Math.min(720, Math.floor((innerHeight - document.querySelector('.top').offsetHeight) / z)) + 'px' : '0');
+}
+addEventListener('resize', () => { fitWide(); if(!S.data) return; if(WIDE.matches) fitWeek(); else if(scrollY <= 0) fitEnd(); });
+fitWide();
+WIDE.addEventListener('change', () => {
+  fitWide();
+  if(APK) applyTheme();
+  if(!S.data) return;
+  if(!WIDE.matches && S.setOpen){ S.setOpen = false; S.tab = 'ayar'; }
+  render();
+});
+document.addEventListener('change', e => {
+  const a = e.target.dataset && e.target.dataset.alg;
+  if(a){ say('alerjen/' + fold(ALG[a]).replace(/\s+/g, '-') + '/' + (e.target.checked ? 'ac' : 'kapat')); e.target.checked ? S.algOff.delete(+a) : S.algOff.add(+a); algChanged(); return; }
+  if(e.target.id === 'nextSw'){ S.nextMeal = e.target.checked; say('ayar/sonraki-ogun/' + (S.nextMeal ? 'ac' : 'kapat')); store.set('nextMeal', S.nextMeal); nextMealDirty = true; return; }
+  if(e.target.id === 'kcalSw'){ S.kcal = e.target.checked; say('ayar/kalori/' + (S.kcal ? 'ac' : 'kapat')); store.set('kcal', S.kcal); WIDE.matches ? fade(applyPrefs) : applyPrefs(); return; }
+  if(e.target.id === 'pastSw'){ say('ayar/gecmis-arama/' + (e.target.checked ? 'ac' : 'kapat')); S.pastInSearch = e.target.checked; store.set('pastInSearch', S.pastInSearch); renderResults(); return; }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ closeSheet(); closeSettings(); }
+  if(S.tab !== 'gun' || e.target.tagName === 'INPUT' || !S.data) return;
+  if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  // Basılı tutunca günler saniyede en fazla üç kez değişsin (tarayıcının kendi tekrarı çok hızlı)
+  const now = performance.now();
+  if(e.repeat && now - lastArrow < 330){ e.preventDefault(); return; }
+  lastArrow = now;
+  step(e.key === 'ArrowRight' ? 1 : -1);
+});
+let lastArrow = 0;
+// Android uygulamasında geri tuşu: açık pencereyi kapatır ya da menüye döner. Yapacak iş yoksa uygulama arka plana geçer.
+addEventListener('appback', e => {
+  if(!$('sheet').hidden) closeSheet();
+  else if(S.setOpen) closeSettings();
+  else if(S.data && S.tab !== 'gun'){ if(WIDE.matches && S.q){ S.q = ''; $('hq').value = ''; } switchTab('gun'); scrollForDay(); settleNextMeal(); }
+  else return;
+  e.preventDefault();
+});
+// Kaydırma: menü parmağı takip eder; yeterince kaydırılınca sonraki/önceki gün gelir, yoksa geri yaylanır.
+// Önce hareketin yönü kilitlenir: aşağı-yukarı kaydırırken menü yana kaymaz.
+let tx = null, ty = null, lock = null, drag = 0, swipe = null;
+const mainEl = document.querySelector('main');
+// Kaydırılan şey: ay sayfasında takvimin günleri, gün sayfasında menü
+const swipeEl = () => swipe === 'ay' ? document.querySelector('#v-ay .cal') : $('v-gun');
+const swipeNext = dir => swipe === 'ay' ? monthNeighbor(dir) : neighbor(dir);
+mainEl.addEventListener('touchstart', e => {
+  swipe = !S.data || e.touches.length > 1 ? null : e.target.closest('#v-ay') ? 'ay' : S.tab === 'gun' ? 'gun' : null;
+  if(!swipe || !swipeEl()){ tx = null; return; }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY; lock = null; drag = 0;
+  const v = swipeEl(); stopAnims(v); v.style.transform = '';
+}, {passive:true});
+mainEl.addEventListener('touchmove', e => {
+  if(tx == null) return;
+  const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+  if(!lock){ if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return; lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+  if(lock !== 'x') return;
+  drag = swipeNext(dx < 0 ? 1 : -1) ? dx : dx * 0.3;
+  if(!REDUCED.matches) swipeEl().style.transform = `translateX(${drag}px)`;
+}, {passive:true});
+function endSwipe(e, cancelled){
+  if(tx == null) return;
+  const dx = cancelled ? 0 : e.changedTouches[0].clientX - tx; tx = null;
+  if(lock !== 'x') return;
+  const v = swipeEl(), dir = dx < 0 ? 1 : -1, k = swipeNext(dir), kind = swipe, tab = S.tab;
+  if(!v) return;
+  v.style.transform = '';
+  if(Math.abs(dx) > 60 && k){
+    const a = anim(v, [{transform: `translateX(${drag}px)`, opacity: 1}, {transform: `translateX(${-dir * v.offsetWidth * 0.5}px)`, opacity: 0}], {duration: 140, easing: 'ease-in', fill: 'forwards'});
+    let done = false; const from = kind === 'ay' ? S.month : S.sel;
+    // Bu arada başka bir yolla gün/ay değiştiyse (ok, dokunuş) eski kaydırma onu geri almasın
+    const commit = () => {
+      if(done) return; done = true;
+      if(kind === 'ay'){ if(S.month === from && S.tab === tab) changeMonth(dir, 'kaydirma'); else stopAnims(v); }
+      else if(S.sel === from && S.tab === 'gun'){ S.follow = false; changeDay(k); } else v.style.transform = '';
+    };
+    if(a) a.finished.then(commit, commit); else commit();
+  } else if(drag){
+    anim(v, [{transform: `translateX(${drag}px)`}, {transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.3,1.4,.5,1)'});
+  }
+}
+mainEl.addEventListener('touchend', e => endSwipe(e, false), {passive:true});
+mainEl.addEventListener('touchcancel', e => endSwipe(e, true), {passive:true});
+
+// İpuçları (yalnız fare): öğenin üzerinde biraz bekleyince çıkar; tarayıcının kendi kutusu (title) kullanılmaz.
+let ipEl = null, ipT = 0, ipOff = 0, ipX = 0;
+const IP_SEL = '[data-ip],.cal button.f,.wk7 button';
+function ipText(el){
+  const k = el.dataset.k;
+  if(el.matches('.wk7 button')){ const m = S.data.days[k] && S.data.days[k].aksam; return m ? m.groups[0].items.map(i => i.name).join('\n') : ''; }
+  if(k) return S.data.meals.map(m => [m.key === 'aksam' ? 'Akşam' : 'Kahvaltı', favIn(k, m.key)]).filter(x => x[1].length).map(x => `${x[0]}: ${x[1].map(i => i.name).join(', ')}`).join('\n');
+  if(el.matches('.fv')) return el.getAttribute('aria-pressed') === 'true' ? 'Favorilerden çıkar' : 'Favorilere ekle';
+  return el.dataset.ip;
+}
+function ipHide(){
+  clearTimeout(ipT); ipEl = null; const t = $('ip');
+  if(t._show) ipOff = performance.now();
+  shown(t, false, {opacity: 0});
+}
+function ipShow(){
+  const el = ipEl, t = $('ip'), text = el && el.isConnected && ipText(el); if(!text) return;
+  t.textContent = text; shown(t, true, {opacity: 0, translate: '0 3px'});
+  const r = el.getBoundingClientRect(), x = r.width > 200 && !el.matches('.wk7 button') ? ipX : r.left + r.width / 2, w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, x - w / 2))) + 'px';
+  t.style.top = Math.round(el.matches('.fv') || r.bottom + 7 + h > innerHeight - 8 ? r.top - h - 7 : r.bottom + 7) + 'px';
+}
+document.addEventListener('pointerover', e => {
+  if(e.pointerType !== 'mouse' || !S.data) return;
+  const el = e.target.closest(IP_SEL); if(el === ipEl) return;
+  ipHide(); if(!el) return;
+  ipEl = el; ipT = setTimeout(ipShow, performance.now() - ipOff < 250 ? 120 : 550); // yandakine geçince beklemez
+});
+document.addEventListener('pointermove', e => { ipX = e.clientX; }, {passive: true});
+document.documentElement.addEventListener('pointerleave', ipHide);
+for(const n of ['pointerdown', 'keydown', 'scroll', 'wheel']) document.addEventListener(n, ipHide, {capture: true, passive: true});
+
+// Telefonda en üstte çekince gökyüzünün kendisi uzar. Direnç giderek artar (iPhone'un formülü), bırakınca geri yaylanır.
+// Yalnız en üstte başlayan harekete karışır; tarayıcının başlattığı kaydırmaya dokunmaz, yoksa ikisi birden oynatır.
+const skyEl = document.querySelector('.sky'), PULL_MAX = 110;
+let pull = 0, pullRaf = 0, pullT = null, flung = 0, lastY = 0, lastYt = 0;
+const canPull = () => !WIDE.matches && !REDUCED.matches && $('sheet').hidden && CSS.supports('overscroll-behavior', 'none') && !(window.visualViewport && visualViewport.scale > 1.01);
+const rubber = d => PULL_MAX * (1 - 1 / (d * .45 / PULL_MAX + 1));
+const unrubber = p => PULL_MAX / .45 * (1 / (1 - Math.min(.95, p / PULL_MAX)) - 1);
+function setPull(p){
+  pull = p = Math.max(0, p);
+  skyEl.style.height = p ? `calc(var(--skyh) + env(safe-area-inset-top,0px) + ${p}px)` : '';
+  skyEl.style.paddingTop = p ? `calc(env(safe-area-inset-top,0px) + ${p}px)` : '';
+}
+function eachFrame(step){ // step(ms) false dönene kadar
+  cancelAnimationFrame(pullRaf); let t0 = performance.now();
+  const tick = t => { const dt = Math.min(32, Math.max(0, t - t0)); t0 = t; if(step(dt)) pullRaf = requestAnimationFrame(tick); };
+  pullRaf = requestAnimationFrame(tick);
+}
+function releasePull(v = 0){
+  const w = .0145; // sönümlü yay: taşmadan yerine oturur
+  eachFrame(dt => {
+    const c = v + w * pull, e = Math.exp(-w * dt), p = (pull + c * dt) * e; v = (v - w * c * dt) * e;
+    if(p < .3 && Math.abs(v) < .02 || WIDE.matches){ setPull(0); return false; }
+    setPull(p); return true;
+  });
+}
+document.addEventListener('touchstart', e => {
+  flung = 0; cancelAnimationFrame(pullRaf);
+  if(e.touches.length > 1 || !canPull()){ pullT = null; if(pull) releasePull(); return; }
+  const t = e.touches[0]; pullT = {x: t.clientX, y: t.clientY, at: scrollY, own: pull > 0, base: unrubber(pull), last: t.clientY, lt: e.timeStamp, v: 0};
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+  if(!pullT) return;
+  const t = e.touches[0], dx = t.clientX - pullT.x, dy = t.clientY - pullT.y;
+  if(!pullT.own){
+    if(Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    // yana kaydırma gün değiştirir; aşağıda başlayan ya da yukarı giden hareket tarayıcınındır
+    if(Math.abs(dx) >= Math.abs(dy)){ pullT = null; return; }
+    if(dy < 0 || pullT.at > 0 || scrollY > 0 || !e.cancelable){ pullT = null; flung = 1; return; }
+    pullT.own = true; pullT.y = t.clientY;
+  }
+  if(!e.cancelable){ pullT = null; releasePull(); return; }
+  e.preventDefault();
+  const dt = e.timeStamp - pullT.lt; if(dt > 0) pullT.v = .6 * (t.clientY - pullT.last) / dt + .4 * pullT.v;
+  pullT.last = t.clientY; pullT.lt = e.timeStamp;
+  const d = pullT.base + t.clientY - pullT.y;
+  setPull(d > 0 ? rubber(d) : 0);
+  // Parmak başladığı yerin üstüne çıktı: sayfa parmakla kaymayı sürdürür
+  if(d < 0 || scrollY > 0) scrollTo(0, Math.max(0, -d));
+}, {passive:false});
+function endPull(e){
+  const p = pullT; pullT = null; if(flung) flung = performance.now();
+  if(pull){ releasePull(); return; }
+  if(!p || !p.own || p.v > -.2 || e.timeStamp - p.lt > 60) return;
+  let v = -p.v, y = scrollY; // bu harekette tarayıcının savurması yok, biz sürdürürüz
+  eachFrame(dt => { y += v * dt; v *= Math.exp(-dt / 500); scrollTo(0, y); return v > .03 && !WIDE.matches; });
+}
+document.addEventListener('touchend', endPull, {passive:true});
+document.addEventListener('touchcancel', endPull, {passive:true});
+addEventListener('scroll', () => {
+  const now = performance.now(), y = scrollY, v = (lastY - y) / Math.max(8, now - lastYt); lastY = y; lastYt = now;
+  // Hızla savrulan sayfa tepeye çarpınca hızı kadar esner
+  if(y > 0 || v < .4 || flung <= 1 || pullT || pull || now - flung > 2500 || !canPull()) return;
+  flung = 0; releasePull(Math.min(1.6, v * .5));
+}, {passive:true});
+
+/* ---------- veri ve gün değişimi ---------- */
+async function loadData(){
+  const res = await fetch('data/menu.json', {cache: 'no-cache'});
+  if(!res.ok) throw new Error('veri yok');
+  const d = await res.json();
+  if(!d.keys || !d.keys.length) throw new Error('boş veri');
+  return d;
+}
+function applyData(d){
+  const first = !S.data;
+  S.data = d;
+  S.today = todayKey();
+  if(first || S.follow){ S.follow = true; S.sel = autoDay(); S.month = S.sel.slice(0,7); }
+  else if(!d.days[S.sel]){ S.sel = nearestKey(S.today); S.month = S.sel.slice(0,7); }
+  if(!first){ fade(render); return; }
+  render();
+}
+// Açılış: güneş doğar, vapur yanaşır, yemekler sırayla yerine oturur. Beklenecek bir şey yok:
+// menü ilk karede yerindedir ve dokunulabilir, yemekler yarım saniyede tamamlanır.
+function openingShow(){
+  const come = (el, delay, y = 12, o = {}) => anim(el, [{opacity: 0, transform: `translateY(${y}px)`, offset: 0}], {duration: 380, delay, fill: 'backwards', ...o});
+  document.querySelectorAll('.sky > svg > circle').forEach((c, i) => anim(c, [{transform: 'translateY(58px)', offset: 0}], {duration: 1100 + i * 60, easing: 'cubic-bezier(.16,.8,.3,1)'}));
+  document.querySelectorAll('.sky .vapur').forEach(c => anim(c, [{transform: 'translateX(46px)', offset: 0}], {duration: 1300, easing: 'cubic-bezier(.16,.8,.3,1)'}));
+  come($('h1'), 0, 10); come($('eyebrow'), 50, 8); come($('week'), 40, 8);
+  $('v-gun').querySelectorAll('.meal').forEach(m => {
+    let i = 0;
+    m.querySelectorAll('.mhead,.ghead,.item').forEach(e => {
+      const b = e.getBoundingClientRect(); if(b.bottom < 0 || b.top > innerHeight) return;
+      come(e, 40 + Math.min(i++, 9) * 26, 16);
+    });
+  });
+  if(WIDE.matches){ come($('v-ay'), 120, 16); come($('v-hafta'), 200, 16); }
+}
+// Gece yarısı ya da uygulama arka plandan dönünce: tarihi ve menüyü tazele
+function refresh(){
+  if(!S.data) return;
+  const now = todayKey();
+  if(now !== S.today){
+    const wasToday = S.follow || S.sel === S.today;
+    S.today = now; paintFav();
+    if(!(wasToday && followNow())) fade(render);
+  } else if(S.follow && autoDay() !== S.sel){
+    // Uygulama akşamdan beri açık kaldı ve akşam yemeği bitti: yarına geç
+    followNow();
+  } else if(S.tab === 'gun' && S.sel === S.today && S.nextMeal && !autoDinner && breakfastOver() && scrollY < 4){
+    // Uygulama sabahtan beri açık kaldı ve kahvaltı bitti: kullanıcı kaydırmadıysa akşama in
+    scrollForDay(true);
+  }
+  loadData().then(d => { if(d.generatedAt !== S.data.generatedAt) applyData(d); }).catch(() => {});
+}
+function scheduleMidnight(){
+  const n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5);
+  setTimeout(() => { refresh(); scheduleMidnight(); }, next - n);
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refresh(); });
+addEventListener('focus', refresh);
+
+async function boot(){
+  applyTheme(); applyPrefs();
+  try{
+    applyData(await loadData());
+    scrollForDay(); openingShow();
+    maybeShowInstall(false);
+    setTimeout(maybeShowIntro, 900);
+  }catch(e){
+    $('v-gun').innerHTML = `<div class="notice">Menü yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</div>`;
+    rise($('v-gun'));
+  }
+  scheduleMidnight();
+  say(isStandalone() ? '/acilis/uygulama' : '/acilis/tarayici', false, isStandalone() ? 'Açılış (ana ekrandaki uygulama)' : 'Açılış (tarayıcı)');
+}
+window.__menu = S;
+boot();
+})();
+</script>
+</body>
+</html>
