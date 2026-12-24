@@ -25,14 +25,14 @@
 
 ## Neler yapabilirsin?
 
-| | |
-|:--|:--|
-| **Favorile** | Yemeğe dokun, kalbe bas. O yemeğin çıktığı günler takvimde parlar. Kahvaltı ve akşam ayrı renktedir, renkleri sen seçersin. |
-| **Yemeğe dokun** | Kalorisini, yaklaşık protein, karbonhidrat ve yağını, alerjenlerini gör. Tanımadığın yemeğin fotoğraflarına tek dokunuşla bak. |
-| **Paylaş** | Kahvaltıyı, akşamı ya da ikisini hazır bir görsel olarak gönder. Göndermeden önce nasıl göründüğünü görürsün. |
-| **Ara** | Mantı bir daha ne zaman? Yaz, bütün günlerini gör. |
-| **Günler arasında gez** | Parmağını sağa sola kaydır ya da takvimden seç. Yemek saati geçince uygulama sonraki öğünü kendisi gösterir. |
-| **Kendine göre ayarla** | Açık ve koyu tema, büyük yazı, kalorileri ya da alerjenleri gizleme. |
+<table>
+<tr><td><b>Favorile</b></td><td>Yemeğe dokun, kalbe bas. O yemeğin çıktığı günler takvimde parlar. Kahvaltı ve akşam ayrı renktedir, renkleri sen seçersin.</td></tr>
+<tr><td><b>Yemeğe dokun</b></td><td>Kalorisini, yaklaşık protein, karbonhidrat ve yağını, alerjenlerini gör. Tanımadığın yemeğin fotoğraflarına tek dokunuşla bak.</td></tr>
+<tr><td><b>Paylaş</b></td><td>Kahvaltıyı, akşamı ya da ikisini hazır bir görsel olarak gönder. Göndermeden önce nasıl göründüğünü görürsün.</td></tr>
+<tr><td><b>Ara</b></td><td>Mantı bir daha ne zaman? Yaz, bütün günlerini gör.</td></tr>
+<tr><td><b>Günler arasında gez</b></td><td>Parmağını sağa sola kaydır ya da takvimden seç. Yemek saati geçince uygulama sonraki öğünü kendisi gösterir.</td></tr>
+<tr><td><b>Kendine göre ayarla</b></td><td>Açık ve koyu tema, büyük yazı, kalorileri ya da alerjenleri gizleme.</td></tr>
+</table>
 
 ### Bilgisayarda ve tablette
 
@@ -70,6 +70,8 @@ Linki açtığında ekranın altında kısa bir kurulum kartı çıkar, adımlar
 
 1. Linki **Chrome**'da aç.
 2. Kurulum kartındaki **Yükle**'ye bas ya da **⋮ → Ana ekrana ekle**'yi seç.
+
+İstersen uygulama dosyasıyla da kurabilirsin: **[APK indir](https://github.com/yurtmenu/yurtmenu.github.io/releases/latest/download/yurt-menusu.apk)** (Android 10 ve üstü, 2 MB). İndirdiğin dosyayı aç, telefon sorarsa tarayıcına "bu kaynaktan yükleme" izni ver. Menüler ve yenilikler kendiliğinden gelir.
 
 </details>
 
