@@ -1,12 +1,15 @@
 <p align="center">
-  <img src="gorseller/icon-180.png" width="96" alt="">
+  <a href="https://yurtmenu.github.io/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="gorseller/kapak-koyu.webp">
+      <img src="gorseller/kapak-acik.webp" alt="Yurt Menüsü: günün menüsü, favorilerin parladığı takvim ve paylaşma penceresi" width="100%">
+    </picture>
+  </a>
 </p>
 
-<h1 align="center">Yurt Menüsü</h1>
-
 <p align="center">
-  İBB öğrenci yurtlarının aylık yemek menüsü, cebinde.<br>
-  Bugün kahvaltıda ve akşam yemeğinde ne var, tek bakışta gör.
+  İBB öğrenci yurtlarının aylık yemek menüsü.<br>
+  Ücretsiz, reklamsız, internetsiz de açılır.
 </p>
 
 <p align="center">
@@ -18,34 +21,38 @@
   </a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="gorseller/etiketler-koyu.png">
-    <img src="gorseller/etiketler-acik.png" alt="Ücretsiz · İnternetsiz çalışır · Telefon, tablet, bilgisayar" width="421">
-  </picture>
-</p>
-
 <br>
 
-## 🕒 Yemek saatleri
+## Neler yapabilirsin?
+
+| | |
+|:--|:--|
+| **Favorile** | Yemeğe dokun, kalbe bas. O yemeğin çıktığı günler takvimde parlar. Kahvaltı ve akşam ayrı renktedir, renkleri sen seçersin. |
+| **Yemeğe dokun** | Kalorisini, yaklaşık protein, karbonhidrat ve yağını, alerjenlerini gör. Tanımadığın yemeğin fotoğraflarına tek dokunuşla bak. |
+| **Paylaş** | Kahvaltıyı, akşamı ya da ikisini hazır bir görsel olarak gönder. Göndermeden önce nasıl göründüğünü görürsün. |
+| **Ara** | Mantı bir daha ne zaman? Yaz, bütün günlerini gör. |
+| **Günler arasında gez** | Parmağını sağa sola kaydır ya da takvimden seç. Yemek saati geçince uygulama sonraki öğünü kendisi gösterir. |
+| **Kendine göre ayarla** | Açık ve koyu tema, büyük yazı, kalorileri ya da alerjenleri gizleme. |
+
+### Bilgisayarda ve tablette
+
+Kahvaltı, akşam yemeği, takvim ve haftanın akşamları aynı ekranda.
+
+<p align="center">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="gorseller/genis-koyu.webp">
+      <img src="gorseller/genis-acik.webp" alt="Geniş ekranda kahvaltı, akşam yemeği, takvim ve haftanın akşamları" width="100%">
+    </picture>
+</p>
+
+## Yemek saatleri
 
 | Öğün | Hafta içi | Hafta sonu |
 |:--|:--:|:--:|
-| ☀️ Kahvaltı | 07:00 – 10:00 | 08:00 – 11:00 |
-| 🌙 Akşam yemeği | 18:00 – 21:00 | 18:00 – 21:00 |
+| Kahvaltı | 07:00 – 10:00 | 08:00 – 11:00 |
+| Akşam yemeği | 18:00 – 21:00 | 18:00 – 21:00 |
 
-## ✨ Neler var?
-
-- **Gün** · Bugünün kahvaltısı ve akşam yemeği, öğün kalorileriyle. Parmağını sağa sola kaydırarak diğer günlere geç.
-- **Ay** · Takvimden istediğin güne atla.
-- **Ara** · Bir yemeğin bu ay hangi günler çıktığını bul: "mantı", "baklava"…
-- **Yemeğe dokun** · İçeriğini gör, merak edersen Google'da ara.
-- **Paylaş** · Kahvaltıyı, akşam yemeğini ya da ikisini birden tablo görseli olarak arkadaşlarına gönder.
-- **Geniş ekran** · Tablette ve bilgisayarda kahvaltı, akşam yemeği ve takvim aynı ekranda.
-- **Ayarlar** · Açık / koyu tema, yazı boyutu, kalorileri gizleme, geçmiş günleri aramaya katma. Buradan uygulamayı arkadaşına da gönderebilirsin.
-- **Alerjenler** · Yemeğe dokununca soluk bir satırda görünür. Hangilerinin görüneceğini ayarlardan seçebilirsin.
-
-## 📲 Ana ekrana ekle
+## Ana ekrana ekle
 
 Linki açtığında ekranın altında kısa bir kurulum kartı çıkar, adımları o da gösterir. Kurduktan sonra uygulama ana ekrandan açılır ve internet olmadan da çalışır.
 
@@ -69,7 +76,7 @@ Linki açtığında ekranın altında kısa bir kurulum kartı çıkar, adımlar
 > [!TIP]
 > Linki WhatsApp ya da Instagram'dan açtıysan önce **Tarayıcıda aç**'ı seç. Bu uygulamaların kendi içindeki tarayıcıda ana ekrana ekleme yok.
 
-## 💬 Sık sorulanlar
+## Sık sorulanlar
 
 <details>
 <summary><b>Yeni ayın menüsü ne zaman gelir?</b></summary>
@@ -88,14 +95,14 @@ Hayır. Yurtlarda paylaşılan menü dosyalarından hazırlanan bağımsız bir 
 <details>
 <summary><b>Kalori ve alerjen bilgileri doğru mu?</b></summary>
 
-Menü dosyasında ne yazıyorsa o gösterilir. Alerjin varsa yemekhanedeki görevliye de danış.
+Kalori ve alerjenler menü dosyasında ne yazıyorsa odur. Protein, karbonhidrat ve yağ, kaloriden hesaplanan tahminlerdir. Alerjin varsa yemekhanedeki görevliye de danış.
 
 </details>
 
 <details>
 <summary><b>Hakkımda bilgi topluyor mu?</b></summary>
 
-Hayır. Kaç kişinin kullandığı ve hangi bölümlerin açıldığı isimsiz olarak sayılır; çerez kullanılmaz, kim olduğun bilinmez. Menü ve ayarların yalnızca kendi cihazında durur.
+Hayır. Kaç kişinin kullandığı ve hangi bölümlerin açıldığı isimsiz olarak sayılır; çerez kullanılmaz, kim olduğun bilinmez. Favorilerin ve ayarların yalnızca kendi cihazında durur.
 
 </details>
 
